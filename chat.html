@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quick chat with the founder: Viewing Buddy</title>
-<meta name="description" content="Bought your first car this year? 15–20 minutes on a video or phone call about how it went, with a £10 voucher as a thank-you.">
+<meta name="description" content="Bought a car this year, or buy and sell them? 15–20 minutes on a video or phone call about how you buy, with a £10 voucher as a thank-you.">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0A0D12" media="(prefers-color-scheme: dark)">
@@ -282,8 +282,8 @@
 
 <main class="wrap">
   <div class="hero" id="intro">
-    <h1>Bought your first car this year? <span class="hl">Quick chat with the founder</span></h1>
-    <p class="lead">I'm building a UK app for people buying their first used car. I'd like to hear how it went for you: 15–20 minutes on a video or phone call, nothing to buy, and a £10 voucher as a thank-you. Takes 1 minute.</p>
+    <h1>Bought a car this year? <span class="hl">Quick chat with the founder</span></h1>
+    <p class="lead">I'm building a UK app for used-car buyers, and I'd like to hear how you buy: first car, fifth car, or you buy and sell them. 15–20 minutes on a video or phone call, nothing to buy, and a £10 voucher as a thank-you. Takes 1 minute.</p>
   </div>
 
   <section aria-label="Screener questions" style="padding-top: 28px">
@@ -302,6 +302,8 @@
             <div class="chips stack one-col">
               <label class="chip"><input type="radio" name="describes" value="buyer"><span>I bought my first car myself</span></label>
               <label class="chip"><input type="radio" name="describes" value="parent"><span>I helped my son, daughter or another family member buy their first car</span></label>
+              <label class="chip"><input type="radio" name="describes" value="repeat"><span>I've bought cars before and I'm buying again</span></label>
+              <label class="chip"><input type="radio" name="describes" value="trader"><span>I buy and sell cars (trader / flipper)</span></label>
               <label class="chip"><input type="radio" name="describes" value="looking"><span>I'm still looking for my first car</span></label>
               <label class="chip"><input type="radio" name="describes" value="none"><span>None of these</span></label>
             </div>
@@ -312,7 +314,7 @@
         <!-- Step 2: Q2 -->
         <div class="step-panel" data-step="2" hidden>
           <fieldset class="field" id="f-bought_when">
-            <legend>When was the car bought?</legend>
+            <legend id="q-bought_when">When was the car bought?</legend>
             <div class="chips stack one-col">
               <label class="chip"><input type="radio" name="bought_when" value="under_3_months"><span>Within the last 3 months</span></label>
               <label class="chip"><input type="radio" name="bought_when" value="3_6_months"><span>3–6 months ago</span></label>
@@ -321,12 +323,23 @@
             </div>
             <p class="error" hidden>Please choose one.</p>
           </fieldset>
+
+          <!-- Traders answer this instead of "when"; they qualify whatever the answer. -->
+          <fieldset class="field" id="f-cars_per_year" hidden>
+            <legend>Roughly how many cars do you buy a year?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="cars_per_year" value="1_5"><span>1–5</span></label>
+              <label class="chip"><input type="radio" name="cars_per_year" value="6_20"><span>6–20</span></label>
+              <label class="chip"><input type="radio" name="cars_per_year" value="20_plus"><span>20+</span></label>
+            </div>
+            <p class="error" hidden>Please choose one.</p>
+          </fieldset>
         </div>
 
         <!-- Step 3: Q3–Q6 -->
         <div class="step-panel" data-step="3" hidden>
           <fieldset class="field" id="f-bought_from">
-            <legend>Who was it bought from?</legend>
+            <legend id="q-bought_from">Who was it bought from?</legend>
             <div class="chips stack one-col">
               <label class="chip"><input type="radio" name="bought_from" value="fb_private"><span>Private seller on Facebook Marketplace</span></label>
               <label class="chip"><input type="radio" name="bought_from" value="other_private"><span>Private seller on Gumtree, eBay or AutoTrader</span></label>
@@ -334,13 +347,14 @@
               <label class="chip"><input type="radio" name="bought_from" value="franchised_dealer"><span>Main or franchised dealer</span></label>
               <label class="chip"><input type="radio" name="bought_from" value="online_retailer"><span>Online car retailer (delivered to you)</span></label>
               <label class="chip"><input type="radio" name="bought_from" value="family_friend"><span>Family or friend</span></label>
+              <label class="chip"><input type="radio" name="bought_from" value="auction"><span>Auction</span></label>
               <label class="chip"><input type="radio" name="bought_from" value="other"><span>Other</span></label>
             </div>
             <p class="error" hidden>Please choose one.</p>
           </fieldset>
 
           <fieldset class="field" id="f-price_band">
-            <legend>Roughly what did the car cost?</legend>
+            <legend id="q-price_band">Roughly what did the car cost?</legend>
             <div class="chips">
               <label class="chip"><input type="radio" name="price_band" value="under_2k"><span>Under £2,000</span></label>
               <label class="chip"><input type="radio" name="price_band" value="2k_4k"><span>£2,000–£3,999</span></label>
@@ -467,7 +481,8 @@
   'use strict';
 
   // Public by design (same as index.html): RLS lets this key INSERT a screener row and
-  // nothing else (migration 0038_waitlist.sql). Never put the service-role key here.
+  // nothing else (migrations 0038_waitlist.sql, 0040_screener_tracks.sql). Never put the
+  // service-role key here.
   var SUPABASE_URL = 'https://bjwcxwglxvlrguhdzyhx.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqd2N4d2dseHZscmd1aGR6eWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1NTk3NjAsImV4cCI6MjA5NjEzNTc2MH0.xj6bbQhIm2rMjOyzNN17poC7SnM7J_d65pQDrdXCg7I';
   var ATTR_KEY = 'vb_first_touch_v1'; // shared with index.html (same origin)
@@ -635,7 +650,7 @@
     var first = panels[n - 1].querySelector('legend, label');
     form.scrollIntoView({ block: 'start' });
     if (first && n > 1) {
-      var ctl = panels[n - 1].querySelector('input, select');
+      var ctl = panels[n - 1].querySelector('.field:not([hidden]) input, .field:not([hidden]) select');
       if (ctl) ctl.focus({ preventScroll: true });
     }
   }
@@ -653,6 +668,46 @@
   }
 
   backBtn.addEventListener('click', function () { if (step > 1) show(step - 1); });
+
+  // ── Track-dependent questions ────────────────────────────────────────────────
+  // buyer/parent: the original wording. repeat: same questions about their latest
+  // purchase, same 12-month qualifier. trader: Q2 is "how many a year?" instead of
+  // "when?" (they qualify whatever the answer) and Q3/Q4 ask about their usual buy.
+  var WORDING = {
+    buyer:  { when: 'When was the car bought?',      from: 'Who was it bought from?',     price: 'Roughly what did the car cost?' },
+    parent: { when: 'When was the car bought?',      from: 'Who was it bought from?',     price: 'Roughly what did the car cost?' },
+    repeat: { when: 'When did you last buy a car?',  from: 'Who did you buy it from?',    price: 'Roughly what did it cost?' },
+    trader: { when: null,                            from: 'Who do you mostly buy from?', price: 'Roughly what do you usually pay per car?' }
+  };
+  function applyTrack(track) {
+    var w = WORDING[track];
+    if (!w) return;
+    var isTrader = track === 'trader';
+    document.getElementById('f-bought_when').hidden = isTrader;
+    document.getElementById('f-cars_per_year').hidden = !isTrader;
+    if (w.when) document.getElementById('q-bought_when').textContent = w.when;
+    document.getElementById('q-bought_from').textContent = w.from;
+    document.getElementById('q-price_band').textContent = w.price;
+  }
+  form.addEventListener('change', function (ev) {
+    if (ev.target.name === 'describes') applyTrack(ev.target.value);
+  });
+
+  // Arriving from the waitlist's "15-minute chat? Yes": pre-select Q1 from the role
+  // they just gave on index.html. index.html keeps ONLY the role, in sessionStorage
+  // (this tab, gone when it closes); it is never put in the URL. They said yes to
+  // "bought in the last year?", so a waitlist first_car becomes buyer here. It's
+  // only a default: they can pick another answer.
+  (function () {
+    if (!viaWaitlist) return;
+    var role = null;
+    try { role = sessionStorage.getItem('vb_waitlist_role'); } catch (e) { role = null; }
+    var map = { first_car: 'buyer', helping: 'parent', buying_again: 'repeat', trader: 'trader' };
+    var track = map[role];
+    if (!track) return;
+    var el = form.querySelector('input[name="describes"][value="' + track + '"]');
+    if (el) { el.checked = true; applyTrack(track); }
+  })();
 
   // Clear a field's error as soon as it's answered.
   form.addEventListener('change', function (ev) {
@@ -672,6 +727,10 @@
     }
 
     if (step === 2) {
+      if (describes === 'trader') {
+        if (!need('f-cars_per_year', radio('cars_per_year'))) return;
+        return show(3);
+      }
       var when = radio('bought_when');
       if (!need('f-bought_when', when)) return;
       if (when === 'over_12_months') {
@@ -707,7 +766,12 @@
     if (!ok4) return;
 
     var contact = EMAIL_RE.test(contactRaw) ? contactRaw.toLowerCase() : normalisePhone(contactRaw);
-    var row = baseRow(describes, radio('bought_when'));
+    // Traders store bought_when 'n_a' (which makes `qualified` true) plus their count;
+    // everyone else stores their real answer and no count, even if they flipped
+    // between tracks and left an old answer checked on the hidden question.
+    var isTrader = describes === 'trader';
+    var row = baseRow(describes, isTrader ? 'n_a' : radio('bought_when'));
+    if (isTrader) row.cars_per_year = radio('cars_per_year');
     row.bought_from = radio('bought_from');
     row.price_band = radio('price_band');
     row.region = document.getElementById('region').value;

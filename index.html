@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Viewing Buddy: your buddy for buying your first car</title>
-<meta name="description" content="Viewing Buddy helps first-time used-car buyers, and the parents helping them, from the advert to handing over the money. Coming soon: join the waitlist.">
+<title>Viewing Buddy: is this used car worth it?</title>
+<meta name="description" content="Paste the advert or the reg. Viewing Buddy checks the price, the history and the seller, then walks you through the viewing. Coming soon: join the waitlist.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Viewing Buddy">
-<meta property="og:description" content="Your buddy for buying your first car, from the advert to handing over the money. Coming soon: join the waitlist.">
-<meta property="og:url" content="https://viewingbuddy.co.uk/">
+<meta property="og:title" content="Viewing Buddy: is this car worth it?">
+<meta property="og:description" content="Know before you pay. Viewing Buddy checks the price, the history and the seller, then walks you through the viewing. Coming soon: join the waitlist.">
+<meta property="og:url" content="https://www.viewingbuddy.co.uk/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0A0D12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,12 +39,16 @@
     --mark: transparent;        /* highlighter behind hero words (light mode only) */
     --bad-fg: #FF8A7E;
     --bad-bg: #2E1715;
-    --plate-yellow: #F7C928;
-    --plate-text: #11151A;
+    --warn-fg: #FFC56B;
+    --warn-bg: #2D2210;
+    --glow: rgba(198, 244, 50, 0.16);
+    --bezel: #05070A;
+    --bezel-ring: #2A3441;
+    --phone-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 20px;
-    --gutter: 20px;
+    --gutter: 16px;
     --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   @media (prefers-color-scheme: light) {
@@ -63,11 +68,17 @@
       --mark: #C6F432;
       --bad-fg: #B42318;
       --bad-bg: #FEF3F2;
+      --warn-fg: #93370D;
+      --warn-bg: #FFF4E5;
+      --glow: rgba(198, 244, 50, 0.45);
+      --bezel: #0B0E13;
+      --bezel-ring: #CDD3DB;
+      --phone-shadow: 0 28px 50px -24px rgba(15, 23, 42, 0.45);
     }
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--bg);
@@ -77,47 +88,59 @@
     font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;   /* fallback for the line below */
+    overflow-x: clip;     /* the hero glow is wider than a small phone; never let it scroll */
   }
+  img { max-width: 100%; }
   a { color: inherit; text-underline-offset: 3px; }
   .wrap {
-    max-width: 640px;
+    width: 100%;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 0 max(var(--gutter), env(safe-area-inset-left)) 0 max(var(--gutter), env(safe-area-inset-right));
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
   }
+  .narrow { max-width: 680px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
   /* Header */
-  header { padding-top: max(18px, env(safe-area-inset-top)); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-  .wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 19px; letter-spacing: -0.4px; text-decoration: none; }
+  header { padding-top: max(14px, env(safe-area-inset-top)); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 800; font-size: 19px; letter-spacing: -0.4px; text-decoration: none; }
   .wordmark .mark { width: 30px; height: 30px; border-radius: 50%; flex: none; display: block; }
   .pill {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; white-space: nowrap;
     padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2);
   }
 
   /* Hero */
-  .hero { padding: 40px 0 8px; }
-  .eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+  .hero { padding-top: 28px; display: grid; gap: 32px; }
+  .eyebrow { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--text-2); }
   h1 {
     margin: 0;
     font-weight: 800;
-    font-size: clamp(34px, 9.6vw, 52px);
+    font-size: clamp(30px, 9vw, 60px);
     line-height: 1.06;
     letter-spacing: -1.2px;
     text-wrap: balance;
   }
-  h1 .hl { color: var(--accent-ink); background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 92%, transparent 92%); }
-  .lead { margin: 18px 0 0; font-size: 18px; line-height: 1.5; color: var(--text-2); max-width: 34em; }
+  h1 .hl {
+    color: var(--accent-ink);
+    background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 92%, transparent 92%);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .lead { margin: 16px 0 0; font-size: 18px; line-height: 1.5; color: var(--text-2); max-width: 31em; }
   .lead strong { color: var(--text); font-weight: 700; }
-  .cta-row { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .cta-row { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
   .btn {
     -webkit-appearance: none; appearance: none;
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 52px; padding: 0 24px;
+    min-height: 52px; padding: 10px 24px;
     border: 0; border-radius: 999px;
     background: var(--accent); color: var(--on-accent);
-    font: inherit; font-weight: 800; font-size: 16px; letter-spacing: -0.2px;
-    text-decoration: none; cursor: pointer;
+    font: inherit; font-weight: 800; font-size: 16px; line-height: 1.2; letter-spacing: -0.2px; text-align: center;
+    text-decoration: none; cursor: pointer; touch-action: manipulation;
     transition: background-color .15s ease, transform .1s ease;
   }
   .btn:hover { background: var(--accent-pressed); }
@@ -127,86 +150,149 @@
   .btn.ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
   .btn.ghost:hover { background: var(--surface-alt); }
   .muted { color: var(--text-3); font-size: 14px; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .soon { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; font-weight: 700; }
+  .soon .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; box-shadow: 0 0 0 3px var(--accent-tint); }
 
-  /* "What we check" card: illustrative, not a result */
-  .check-card {
-    margin-top: 34px;
+  /* Phone frame. --w sets the size; everything else scales from it. */
+  .phone {
+    --w: 220px;
+    position: relative; margin: 0;
+    width: var(--w); flex: none;
+    padding: calc(var(--w) * 0.035);
+    border-radius: calc(var(--w) * 0.15);
+    background: var(--bezel);
+    box-shadow: 0 0 0 1px var(--bezel-ring), var(--phone-shadow);
+  }
+  .screen {
+    position: relative; overflow: hidden;
+    aspect-ratio: 390 / 844;
+    border-radius: calc(var(--w) * 0.118);
+    /* Neutral skeleton, seen only while a screenshot loads or if it's missing. */
+    background:
+      linear-gradient(var(--border), var(--border)) 20% 9% / 46% 3.2% no-repeat,
+      linear-gradient(var(--border), var(--border)) 50% 19% / 80% 15% no-repeat,
+      linear-gradient(var(--border), var(--border)) 50% 42% / 80% 7% no-repeat,
+      linear-gradient(var(--border), var(--border)) 50% 54% / 80% 7% no-repeat,
+      linear-gradient(var(--border), var(--border)) 50% 66% / 80% 7% no-repeat,
+      linear-gradient(var(--border), var(--border)) 50% 92% / 80% 6% no-repeat,
+      var(--surface-alt);
+  }
+  .screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .hero-visual { display: flex; flex-direction: column; align-items: center; }
+  .stage { position: relative; display: flex; justify-content: center; padding: 8px 0 0; }
+  .stage::before {   /* soft lime glow behind the phone */
+    content: ""; position: absolute; z-index: 0;
+    left: 50%; top: 46%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    pointer-events: none;
+  }
+  .stage .phone { --w: min(212px, 58vw); z-index: 1; }
+  .mascot {
+    position: absolute; z-index: 2;
+    width: calc(min(212px, 58vw) * 0.4); height: auto;
+    left: calc(min(212px, 58vw) * -0.26); bottom: 5%;
+    transform: rotate(-8deg);
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+  }
+  .preview-tag {
+    margin-top: 14px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3);
+  }
+
+  /* Sections */
+  section { padding-top: 64px; }
+  .section-head { max-width: 40em; }
+  .kicker { display: block; margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+  h2 { margin: 0 0 8px; font-weight: 800; font-size: clamp(26px, 6.6vw, 38px); line-height: 1.12; letter-spacing: -0.7px; text-wrap: balance; }
+  .sub { margin: 0; color: var(--text-2); font-size: 16px; }
+  h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; line-height: 1.3; letter-spacing: -0.2px; }
+  .icon { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-ink); display: grid; place-items: center; }
+  .icon svg { width: 22px; height: 22px; }
+
+  /* Four check cards */
+  .cards { display: grid; gap: 12px; margin-top: 24px; }
+  .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
-    padding: 18px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
   }
-  .check-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  .label { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); }
-  .plate { white-space: nowrap; flex: none;
-    display: inline-flex; align-items: stretch; border-radius: 6px; overflow: hidden;
-    background: var(--plate-yellow); color: var(--plate-text);
-    font-weight: 800; font-size: 15px; letter-spacing: 1.5px; line-height: 1;
-  }
-  .plate .band { background: #1D4FA0; color: #fff; font-size: 9px; letter-spacing: 0; padding: 0 5px; display: flex; align-items: flex-end; padding-bottom: 4px; }
-  .plate .reg { padding: 8px 10px; }
-  .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .checks li {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--surface-alt); border-radius: var(--radius-md);
-    padding: 12px; font-size: 14px; font-weight: 700; line-height: 1.25;
-  }
-  .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
-  .tick svg { width: 13px; height: 13px; }
+  .card p { margin: 0; color: var(--text-2); font-size: 15px; }
+  .card .top { display: flex; align-items: center; gap: 12px; }
+  .card .top h3 { margin: 0; }
+  .demo { margin-top: auto; background: var(--surface-alt); border-radius: var(--radius-md); padding: 12px; font-size: 13px; font-weight: 700; }
+  /* Fair price: illustrative scale, no numbers */
+  .scale { position: relative; height: 10px; border-radius: 999px; background: var(--border); margin: 6px 0 8px; }
+  .scale .fair { position: absolute; left: 22%; width: 34%; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
+  .scale .asking { position: absolute; left: 76%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--surface); border: 4px solid var(--warn-fg); }
+  .scale-labels { position: relative; height: 20px; margin-top: 12px; color: var(--text-2); }
+  .scale-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); white-space: nowrap; }
+  .tag.warn { background: var(--warn-bg); border-color: transparent; color: var(--warn-fg); }
+  .tag svg { width: 13px; height: 13px; flex: none; }
+  .mini-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .demo.mini-list { margin-top: auto; padding: 12px; }
+  .mini-list li { display: flex; align-items: center; gap: 8px; }
+  .tick { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+  .tick svg { width: 11px; height: 11px; }
+  .tick.todo { background: transparent; border: 2px solid var(--text-3); }
 
-  /* Benefits */
-  section { padding: 44px 0 0; }
-  h2 { margin: 0 0 8px; font-weight: 800; font-size: 26px; line-height: 1.15; letter-spacing: -0.6px; text-wrap: balance; }
-  .sub { margin: 0; color: var(--text-2); }
-  .benefits { display: grid; gap: 12px; margin-top: 20px; }
-  .benefit {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-    padding: 18px; display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+  /* How it works */
+  .steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 16px; }
+  .steps li {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 16px;
   }
-  .benefit .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-ink); display: grid; place-items: center; }
-  .benefit .icon svg { width: 22px; height: 22px; }
-  .benefit h3 { margin: 1px 0 4px; font-size: 17px; font-weight: 800; line-height: 1.3; letter-spacing: -0.2px; }
-  .benefit p { margin: 0; color: var(--text-2); font-size: 15px; }
-  .step { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); margin-bottom: 2px; }
+  .steps .phone { --w: 104px; box-shadow: 0 0 0 1px var(--bezel-ring); }
+  .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 15px; margin-bottom: 10px; }
+  .steps p { margin: 0; color: var(--text-2); font-size: 15px; }
 
-  .parents {
-    margin-top: 12px; padding: 18px; border-radius: var(--radius-lg);
-    background: var(--accent-tint); border: 1px solid var(--border);
-  }
-  .parents p { margin: 0; font-size: 15px; }
-  .parents strong { font-weight: 800; }
+  /* Who it's for */
+  .who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+  .who-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .who-card .icon { margin-bottom: 12px; }
+  .who-card h3 { font-size: 16px; }
+  .who-card p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 
   /* Form */
   .form-card {
-    margin-top: 20px;
+    margin-top: 24px;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
-    padding: 20px;
+    padding: 18px 16px;
   }
-  .field { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
-  .field > label, legend { display: block; font-weight: 700; font-size: 15px; margin: 0 0 8px; padding: 0; }
+  .field { margin: 0 0 22px; padding: 0; border: 0; min-width: 0; }
+  .field > label, legend { display: block; font-weight: 700; font-size: 15px; margin: 0 0 10px; padding: 0; }
   .hint { font-weight: 500; color: var(--text-3); font-size: 13px; }
   input[type="email"] {
-    width: 100%; min-height: 52px; padding: 0 16px;
+    -webkit-appearance: none; appearance: none;
+    display: block; width: 100%; min-height: 52px; margin: 0; padding: 0 16px;
     border-radius: var(--radius-md); border: 1.5px solid var(--border);
     background: var(--surface-alt); color: var(--text);
-    font: inherit; font-size: 16px; /* 16px stops iOS zooming on focus */
+    box-shadow: none;            /* iOS draws an inner shadow on inputs otherwise */
+    font: inherit; font-size: 16px; line-height: 1.25; /* 16px+ stops iOS zooming on focus */
   }
-  input[type="email"]::placeholder { color: var(--text-3); }
+  input[type="email"]::placeholder { color: var(--text-3); opacity: 1; }
   input[type="email"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
   input[type="email"][aria-invalid="true"] { border-color: var(--bad-fg); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { position: relative; }
-  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .chip { position: relative; display: inline-flex; min-width: 0; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
   .chip span {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+    display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px;
     border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt);
-    font-size: 15px; font-weight: 700; cursor: pointer; user-select: none;
+    font-size: 15px; font-weight: 700; line-height: 1.3; cursor: pointer;
+    -webkit-user-select: none; user-select: none;
     transition: background-color .12s ease, border-color .12s ease;
   }
   .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* Long single-choice answers: one per row, a rounded box rather than a pill
+     (a pill that wraps onto two lines looks broken). */
   .chips.stack { flex-direction: column; }
-  .chips.stack .chip span { width: 100%; }
+  .chips.stack .chip { display: flex; }
+  .chips.stack .chip span { width: 100%; border-radius: var(--radius-md); padding: 10px 16px; }
 
   .hp { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
@@ -215,30 +301,55 @@
   .consent { margin: 14px 0 0; color: var(--text-3); font-size: 13px; line-height: 1.5; }
 
   /* Success */
+  .done:focus { outline: none; }
   .done-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin-bottom: 14px; }
   .done-icon svg { width: 26px; height: 26px; }
   .done h3 { margin: 0 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
   .done p { margin: 0; color: var(--text-2); }
   .ask { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
-  .ask h4 { margin: 0 0 4px; font-size: 17px; font-weight: 800; line-height: 1.3; }
-  .ask .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .ask h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .ask .row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+  #ask-thanks .btn { margin-top: 12px; }
 
-  footer { padding: 48px 0 max(32px, env(safe-area-inset-bottom)); color: var(--text-3); font-size: 14px; }
-  footer .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; }
+  footer { margin-top: 64px; padding-top: 24px; padding-bottom: max(32px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); color: var(--text-3); font-size: 14px; }
+  footer .inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  footer .links a { display: inline-flex; align-items: center; min-height: 44px; }
 
   [hidden] { display: none !important; }
 
-  @media (min-width: 560px) {
-    .hero { padding-top: 64px; }
-    .checks li { font-size: 15px; }
+  @media (min-width: 480px) {
+    .ask .row { grid-template-columns: 1fr 1fr; }
+    .form-card { padding: 24px; }
+  }
+  @media (min-width: 640px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { padding: 22px; }
+    .who { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .form-card { padding: 28px; }
-    .chips.stack { flex-direction: row; }
-    .chips.stack .chip span { width: auto; }
+  }
+  @media (min-width: 760px) {
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .steps li { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: start; padding: 24px 20px; }
+    .steps .phone { --w: 176px; margin-bottom: 4px; }
+  }
+  @media (min-width: 920px) {
+    header { padding-top: max(20px, env(safe-area-inset-top)); }
+    .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; gap: 48px; padding-top: 56px; }
+    h1 { font-size: 52px; }
+    .eyebrow { font-size: 14px; }
+    .lead { font-size: 20px; }
+    .stage .phone { --w: 290px; }
+    .mascot { width: 116px; left: -76px; bottom: 7%; }
+    section { padding-top: 96px; }
+    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .who { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .steps .phone { --w: 200px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; scroll-behavior: auto !important; }
+    * { transition: none !important; }
+    html { scroll-behavior: auto; }
   }
-  html { scroll-behavior: smooth; }
 </style>
 </head>
 <body>
@@ -249,66 +360,155 @@
   </div>
 </header>
 
-<main class="wrap">
-  <div class="hero">
-    <p class="eyebrow">For first-time car buyers, and the parents helping them</p>
-    <h1>Your buddy for buying your <span class="hl">first car</span></h1>
-    <p class="lead">From the advert to handing over the money. <strong>Viewing Buddy checks the car, guides you through the viewing, and helps you avoid the deposit scam</strong> before you pay a penny.</p>
-    <div class="cta-row">
-      <a class="btn" href="#join">Join the waitlist</a>
-      <span class="muted">The app is coming soon. Free to join.</span>
+<main>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <p class="eyebrow">For anyone buying a used car in the UK</p>
+      <h1>Is this car worth it?<br> <span class="hl">Know before you pay.</span></h1>
+      <p class="lead">Paste the advert or the reg. <strong>Viewing Buddy checks the price, the history and the seller</strong>, then walks you through the viewing.</p>
+      <div class="cta-row">
+        <a class="btn" href="#join">Join the waitlist</a>
+        <span class="soon"><span class="dot" aria-hidden="true"></span>Coming soon · free to join</span>
+      </div>
     </div>
 
-    <div class="check-card" aria-label="What we check before you travel">
-      <div class="check-head">
-        <p class="label">What we check before you travel</p>
-        <span class="plate" aria-hidden="true"><span class="band">UK</span><span class="reg">YOUR REG</span></span>
+    <div class="hero-visual">
+      <div class="stage">
+        <figure class="phone">
+          <div class="screen"><img src="img/screen-verdict.png" width="390" height="844" alt="Early preview of the Viewing Buddy app: the verdict on a used car" decoding="async" fetchpriority="high" onerror="this.hidden=true"></div>
+        </figure>
+        <img class="mascot" src="mascot.png" width="240" height="277" alt="" aria-hidden="true">
       </div>
-      <ul class="checks">
-        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>MOT history</li>
-        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Written off?</li>
-        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Finance owing?</li>
-        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Reported stolen?</li>
-      </ul>
+      <span class="preview-tag">Early preview</span>
     </div>
   </div>
 
-  <section aria-labelledby="how">
-    <h2 id="how">Three things that save first-time buyers</h2>
-    <div class="benefits">
-      <article class="benefit">
-        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
-        <div>
-          <span class="step">Before you go</span>
-          <h3>Check the car before you travel</h3>
-          <p>Put in the reg. We check its MOT history and whether it's been written off, has finance owing or is reported stolen, before you spend a Saturday driving to see it.</p>
-        </div>
-      </article>
-      <article class="benefit">
-        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 9l1.5 1.5 3-3M9.5 15h5"/></svg></div>
-        <div>
-          <span class="step">At the car</span>
-          <h3>A step-by-step viewing guide on your phone</h3>
-          <p>Open it when you get there. It takes you through what to look at, what to ask and which paperwork to see, one step at a time. No car knowledge needed.</p>
-        </div>
-      </article>
-      <article class="benefit">
-        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <div>
-          <span class="step">Before you pay</span>
-          <h3>Don't send a deposit until we've checked it's real</h3>
-          <p>"Someone else is coming tomorrow, send £200 to hold it" is one of the oldest scams going. We look for the warning signs and check the car's records before any money moves.</p>
-        </div>
-      </article>
+  <section class="wrap" aria-labelledby="checks-title">
+    <div class="section-head">
+      <span class="kicker">What it checks</span>
+      <h2 id="checks-title">Four answers before you hand over a penny</h2>
+      <p class="sub">The things that catch buyers out, checked from one advert or number plate.</p>
     </div>
-    <div class="parents">
-      <p><strong>Parents:</strong> helping your son or daughter buy their first car? Viewing Buddy is for you too. You'll both know what to check, what to ask and when to walk away.</p>
+    <div class="cards">
+      <article class="card">
+        <div class="top">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div>
+          <h3>Fair price?</h3>
+        </div>
+        <p>See what it's really worth at its mileage, and what to offer.</p>
+        <div class="demo" aria-hidden="true">
+          <div class="scale"><span class="fair"></span><span class="asking"></span></div>
+          <div class="scale-labels"><span style="left:39%">Fair range</span><span style="left:76%">Asking</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="top">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/><circle cx="11.5" cy="14" r="2.6"/><path d="M13.4 15.9l2.1 2.1"/></svg></div>
+          <h3>Hidden history</h3>
+        </div>
+        <p>Written off (Cat S or N), finance still owing, reported stolen, mileage that doesn't add up, and the full MOT history.</p>
+        <div class="demo tags" aria-hidden="true">
+          <span class="tag">Write-off</span><span class="tag">Finance</span><span class="tag">Stolen</span><span class="tag">Mileage</span><span class="tag">MOT</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="top">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 21.5V3.5"/><path d="M4.5 4h12l-2.5 4 2.5 4h-12"/></svg></div>
+          <h3>Seller red flags</h3>
+        </div>
+        <p>We spot the warning signs: copied ads, prices too good to be true, and pressure to pay a deposit before you've seen the car.</p>
+        <div class="demo tags" aria-hidden="true">
+          <span class="tag warn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3M8 11.6v.1"/></svg>Copied ad</span>
+          <span class="tag warn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3M8 11.6v.1"/></svg>Too cheap</span>
+          <span class="tag warn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3M8 11.6v.1"/></svg>Deposit first</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="top">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5V2.5h6v1"/><path d="M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3"/></svg></div>
+          <h3>Viewing guide</h3>
+        </div>
+        <p>Step by step at the car: what to look at, what to ask, the paperwork to check.</p>
+        <ul class="demo mini-list" aria-hidden="true">
+          <li><span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Tyres and bodywork</li>
+          <li><span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Ask about the service history</li>
+          <li><span class="tick todo"></span>Check the V5C logbook</li>
+        </ul>
+      </article>
     </div>
   </section>
 
-  <section id="join" aria-labelledby="join-title">
-    <h2 id="join-title">Join the waitlist</h2>
-    <p class="sub">Viewing Buddy isn't out yet. Leave your email and we'll tell you when it launches.</p>
+  <section class="wrap" aria-labelledby="how-title">
+    <div class="section-head">
+      <span class="kicker">How it works</span>
+      <h2 id="how-title">Three steps, from advert to handshake</h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <figure class="phone"><div class="screen"><img src="img/screen-check.png" width="390" height="844" alt="Early preview: pasting an advert or reg" loading="lazy" decoding="async" onerror="this.hidden=true"></div></figure>
+        <div>
+          <span class="num" aria-hidden="true">1</span>
+          <h3>Paste the advert or reg</h3>
+          <p>Copy the link to the advert, or just type the number plate.</p>
+        </div>
+      </li>
+      <li>
+        <figure class="phone"><div class="screen"><img src="img/screen-verdict.png" width="390" height="844" alt="Early preview: the verdict screen" loading="lazy" decoding="async" onerror="this.hidden=true"></div></figure>
+        <div>
+          <span class="num" aria-hidden="true">2</span>
+          <h3>Get the verdict</h3>
+          <p>Fair price, hidden history and seller red flags, in plain English.</p>
+        </div>
+      </li>
+      <li>
+        <figure class="phone"><div class="screen"><img src="img/screen-viewing.png" width="390" height="844" alt="Early preview: the step-by-step viewing guide" loading="lazy" decoding="async" onerror="this.hidden=true"></div></figure>
+        <div>
+          <span class="num" aria-hidden="true">3</span>
+          <h3>Get guided through the viewing</h3>
+          <p>Open it at the car and go step by step, so nothing gets missed.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap" aria-labelledby="who-title">
+    <div class="section-head">
+      <span class="kicker">Who it's for</span>
+      <h2 id="who-title">For anyone buying a used car</h2>
+    </div>
+    <div class="who">
+      <div class="who-card">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M17 6l2.5 2.5M14.5 8.5L16.5 10.5"/></svg></div>
+        <h3>Buying your first car</h3>
+        <p>No car knowledge needed. We tell you what matters.</p>
+      </div>
+      <div class="who-card">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M2.5 20c0-3.6 2.7-6 6-6s6 2.4 6 6M14.5 14.6c.8-.4 1.6-.6 2.5-.6 2.6 0 4.5 1.9 4.5 4.8"/></svg></div>
+        <h3>Helping someone buy</h3>
+        <p>Parents and friends: know what to check and when to walk away.</p>
+      </div>
+      <div class="who-card">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9l2.2-2.4"/><path d="M20.5 20.5v-5h-5"/></svg></div>
+        <h3>Buying again</h3>
+        <p>Done this before? Skip the guesswork on price and history.</p>
+      </div>
+      <div class="who-card">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <h3>Trading or flipping</h3>
+        <p>Know if a car is worth your bid before you commit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="join" class="wrap narrow" aria-labelledby="join-title">
+    <div class="section-head">
+      <span class="kicker">Coming soon</span>
+      <h2 id="join-title">Join the waitlist</h2>
+      <p class="sub">Viewing Buddy isn't out yet. Leave your email and we'll tell you when it launches. It's free to join.</p>
+    </div>
 
     <div class="form-card">
       <form id="waitlist" novalidate>
@@ -316,7 +516,7 @@
 
         <div class="field">
           <label for="email">Your email</label>
-          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required aria-describedby="email-error">
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required aria-describedby="email-error">
           <p class="error" id="email-error" hidden>Please enter a valid email address.</p>
         </div>
 
@@ -325,6 +525,8 @@
           <div class="chips stack">
             <label class="chip"><input type="radio" name="role" value="first_car"><span>I'm buying my first car</span></label>
             <label class="chip"><input type="radio" name="role" value="helping"><span>I'm helping someone buy</span></label>
+            <label class="chip"><input type="radio" name="role" value="buying_again"><span>I've bought before and I'm buying again</span></label>
+            <label class="chip"><input type="radio" name="role" value="trader"><span>I buy and sell cars (trader / flipper)</span></label>
             <label class="chip"><input type="radio" name="role" value="other"><span>Other</span></label>
           </div>
         </fieldset>
@@ -337,6 +539,7 @@
             <label class="chip"><input type="checkbox" name="buying_where" value="gumtree"><span>Gumtree</span></label>
             <label class="chip"><input type="checkbox" name="buying_where" value="ebay"><span>eBay</span></label>
             <label class="chip"><input type="checkbox" name="buying_where" value="dealer"><span>A dealer</span></label>
+            <label class="chip"><input type="checkbox" name="buying_where" value="auction"><span>Auctions</span></label>
             <label class="chip"><input type="checkbox" name="buying_where" value="not_started"><span>Not started yet</span></label>
           </div>
         </fieldset>
@@ -367,10 +570,10 @@
 
         <div class="ask" id="ask">
           <h4 id="ask-q">Bought your first car in the last year? Fancy a 15-minute chat?</h4>
-          <p class="muted">We want to hear how it went: a quick video or phone call at a time that suits you, with a £10 voucher as a thank-you. Still looking? No need. You're just who our early testers will be, and we'll be in touch.</p>
+          <p class="muted" id="ask-body">We want to hear how it went: a quick video or phone call at a time that suits you, with a £10 voucher as a thank-you. Still looking? No need. You're just who our early testers will be, and we'll be in touch.</p>
           <div class="row">
-            <button class="btn" type="button" data-answer="yes">Yes, I've bought one</button>
-            <button class="btn ghost" type="button" data-answer="no">Not yet / no thanks</button>
+            <button class="btn" type="button" data-answer="yes" id="ask-yes">Yes, I've bought one</button>
+            <button class="btn ghost" type="button" data-answer="no" id="ask-no">Not yet / no thanks</button>
           </div>
           <p class="error" id="ask-error" role="alert" hidden>Sorry, that didn't save. Please try again.</p>
         </div>
@@ -383,11 +586,13 @@
   </section>
 </main>
 
-<footer class="wrap">
-  <div>© 2026 Viewing Buddy</div>
-  <div class="links">
-    <a href="privacy.html">Privacy notice</a>
-    <a href="mailto:hello@viewingbuddy.co.uk">hello@viewingbuddy.co.uk</a>
+<footer>
+  <div class="wrap inner">
+    <div>© 2026 Viewing Buddy</div>
+    <div class="links">
+      <a href="privacy.html">Privacy notice</a>
+      <a href="mailto:hello@viewingbuddy.co.uk">hello@viewingbuddy.co.uk</a>
+    </div>
   </div>
 </footer>
 
@@ -397,7 +602,8 @@
 
   // Public by design: the project URL and the anon key, the same ones the mobile app
   // ships. Row Level Security lets this key INSERT a waitlist row and nothing else
-  // (migration 0038_waitlist.sql). Never put the service-role key here.
+  // (migrations 0038_waitlist.sql, 0039_waitlist_roles.sql). Never put the
+  // service-role key here.
   var SUPABASE_URL = 'https://bjwcxwglxvlrguhdzyhx.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqd2N4d2dseHZscmd1aGR6eWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1NTk3NjAsImV4cCI6MjA5NjEzNTc2MH0.xj6bbQhIm2rMjOyzNN17poC7SnM7J_d65pQDrdXCg7I';
   var ATTR_KEY = 'vb_first_touch_v1';
@@ -416,13 +622,13 @@
     v = String(v).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
     return v || null;
   }
-  // Keep only origin + path: a referrer's query string can carry other people's data.
   // ?s= social platform code (tt, ig, x, fb, rd, yt). Kept as-is if new, shape-checked.
   function platformCode(v) {
     if (v == null) return null;
     v = String(v).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
     return v || null;
   }
+  // Keep only origin + path: a referrer's query string can carry other people's data.
   function cleanReferrer(r) {
     if (!r) return null;
     try {
@@ -500,10 +706,35 @@
   var submitBtn = document.getElementById('submit');
   var done = document.getElementById('done');
   var ask = document.getElementById('ask');
-  var askQ = document.getElementById('ask-q');
   var askErr = document.getElementById('ask-error');
   var askThanks = document.getElementById('ask-thanks');
   var signedUpEmail = null;
+
+  // The "15-minute chat?" offer, worded for who they said they are. Recent buyers
+  // are who the interviews need; traders are asked how they buy. Every version keeps
+  // the £10 voucher line. Roles not listed (first_car, other, none) keep the default
+  // copy already in the HTML.
+  var VOUCHER = 'a quick video or phone call at a time that suits you, with a £10 voucher as a thank-you.';
+  var ASK_COPY = {
+    buying_again: {
+      q: 'Bought a car in the last year? Fancy a 15-minute chat?',
+      body: 'We want to hear how it went: ' + VOUCHER + ' Still looking? No need. You\'re just who our early testers will be, and we\'ll be in touch.',
+      yes: 'Yes, I\'ve bought one',
+      no: 'Not yet / no thanks'
+    },
+    helping: {
+      q: 'Helped someone buy their first car in the last year? Fancy a 15-minute chat?',
+      body: 'We want to hear how it went: ' + VOUCHER + ' Still looking? No need. You\'re just who our early testers will be, and we\'ll be in touch.',
+      yes: 'Yes, I helped',
+      no: 'Not yet / no thanks'
+    },
+    trader: {
+      q: 'Fancy a 15-minute chat about how you buy cars?',
+      body: 'We\'d love to hear how you find, check and bid on cars: ' + VOUCHER,
+      yes: 'Yes, happy to chat',
+      no: 'No thanks'
+    }
+  };
 
   function checkedValues(name) {
     var out = [];
@@ -516,10 +747,12 @@
     emailEl.setAttribute('aria-invalid', on ? 'true' : 'false');
   }
   function showSuccess(role) {
-    if (role === 'helping') {
-      askQ.textContent = 'Helped someone buy their first car in the last year? Fancy a 15-minute chat?';
-      var yesBtn = document.querySelector('#done button[data-answer="yes"]');
-      if (yesBtn) yesBtn.textContent = 'Yes, I helped';
+    var copy = ASK_COPY[role];
+    if (copy) {
+      document.getElementById('ask-q').textContent = copy.q;
+      document.getElementById('ask-body').textContent = copy.body;
+      document.getElementById('ask-yes').textContent = copy.yes;
+      document.getElementById('ask-no').textContent = copy.no;
     }
     form.hidden = true;
     done.hidden = false;
@@ -572,6 +805,9 @@
       // 201 = new row. 409 = this email is already on the list: that's a success too.
       if (res.ok || res.status === 409) {
         signedUpEmail = email;
+        // Only the role (never the email), only for this tab: chat.html uses it to
+        // pre-select "Which best describes you?" if they say yes to the chat.
+        try { if (role) sessionStorage.setItem('vb_waitlist_role', role); } catch (e) { /* storage blocked */ }
         showSuccess(role);
       } else {
         throw new Error('HTTP ' + res.status);
