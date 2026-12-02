@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viewing Buddy: your buddy for buying your first car</title>
+<meta name="description" content="Viewing Buddy helps first-time used-car buyers, and the parents helping them, from the advert to handing over the money. Coming soon: join the waitlist.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Viewing Buddy">
+<meta property="og:description" content="Your buddy for buying your first car, from the advert to handing over the money. Coming soon: join the waitlist.">
+<meta property="og:url" content="https://viewingbuddy.co.uk/">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0A0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Colours and type come from the app's design system: dealscout/mobile/src/ui/tokens.ts.
+     Dark = "Midnight" (near-black + lime), the founder's pick and the default for most
+     phones at night. Light = the app's "Fresh" neutrals, but the accent stays lime
+     (with near-black ink on it) so the brand reads the same in both modes. */
+  :root {
+    --bg: #0A0D12;
+    --surface: #121821;
+    --surface-alt: #1A222D;
+    --border: #222C38;
+    --text: #F2F5F8;
+    --text-2: #A3AFBD;
+    --text-3: #8C98A6;
+    --accent: #C6F432;
+    --accent-pressed: #A9D61A;
+    --accent-tint: #1F2A0E;
+    --on-accent: #0A0D12;
+    --accent-ink: #C6F432;      /* accent used AS text: lime on dark */
+    --mark: transparent;        /* highlighter behind hero words (light mode only) */
+    --bad-fg: #FF8A7E;
+    --bad-bg: #2E1715;
+    --plate-yellow: #F7C928;
+    --plate-text: #11151A;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --gutter: 20px;
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F3F6;
+      --border: #E4E7EC;
+      --text: #0F172A;
+      --text-2: #4F5B6B;
+      --text-3: #667085;
+      --accent: #C6F432;
+      --accent-pressed: #A9D61A;
+      --accent-tint: #F1FBD3;
+      --on-accent: #0A0D12;
+      --accent-ink: #0F172A;    /* lime text fails contrast on white: use ink + highlighter */
+      --mark: #C6F432;
+      --bad-fg: #B42318;
+      --bad-bg: #FEF3F2;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-underline-offset: 3px; }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 max(var(--gutter), env(safe-area-inset-left)) 0 max(var(--gutter), env(safe-area-inset-right));
+  }
+
+  /* Header */
+  header { padding-top: max(18px, env(safe-area-inset-top)); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 19px; letter-spacing: -0.4px; text-decoration: none; }
+  .wordmark .mark { width: 30px; height: 30px; border-radius: 50%; flex: none; display: block; }
+  .pill {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2);
+  }
+
+  /* Hero */
+  .hero { padding: 40px 0 8px; }
+  .eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+  h1 {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(34px, 9.6vw, 52px);
+    line-height: 1.06;
+    letter-spacing: -1.2px;
+    text-wrap: balance;
+  }
+  h1 .hl { color: var(--accent-ink); background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 92%, transparent 92%); }
+  .lead { margin: 18px 0 0; font-size: 18px; line-height: 1.5; color: var(--text-2); max-width: 34em; }
+  .lead strong { color: var(--text); font-weight: 700; }
+  .cta-row { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .btn {
+    -webkit-appearance: none; appearance: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 24px;
+    border: 0; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent);
+    font: inherit; font-weight: 800; font-size: 16px; letter-spacing: -0.2px;
+    text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease, transform .1s ease;
+  }
+  .btn:hover { background: var(--accent-pressed); }
+  .btn:active { transform: scale(0.98); }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  .btn.block { width: 100%; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+  .btn.ghost:hover { background: var(--surface-alt); }
+  .muted { color: var(--text-3); font-size: 14px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* "What we check" card: illustrative, not a result */
+  .check-card {
+    margin-top: 34px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 18px;
+  }
+  .check-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .label { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); }
+  .plate { white-space: nowrap; flex: none;
+    display: inline-flex; align-items: stretch; border-radius: 6px; overflow: hidden;
+    background: var(--plate-yellow); color: var(--plate-text);
+    font-weight: 800; font-size: 15px; letter-spacing: 1.5px; line-height: 1;
+  }
+  .plate .band { background: #1D4FA0; color: #fff; font-size: 9px; letter-spacing: 0; padding: 0 5px; display: flex; align-items: flex-end; padding-bottom: 4px; }
+  .plate .reg { padding: 8px 10px; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .checks li {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-alt); border-radius: var(--radius-md);
+    padding: 12px; font-size: 14px; font-weight: 700; line-height: 1.25;
+  }
+  .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+  .tick svg { width: 13px; height: 13px; }
+
+  /* Benefits */
+  section { padding: 44px 0 0; }
+  h2 { margin: 0 0 8px; font-weight: 800; font-size: 26px; line-height: 1.15; letter-spacing: -0.6px; text-wrap: balance; }
+  .sub { margin: 0; color: var(--text-2); }
+  .benefits { display: grid; gap: 12px; margin-top: 20px; }
+  .benefit {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 18px; display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+  }
+  .benefit .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-ink); display: grid; place-items: center; }
+  .benefit .icon svg { width: 22px; height: 22px; }
+  .benefit h3 { margin: 1px 0 4px; font-size: 17px; font-weight: 800; line-height: 1.3; letter-spacing: -0.2px; }
+  .benefit p { margin: 0; color: var(--text-2); font-size: 15px; }
+  .step { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); margin-bottom: 2px; }
+
+  .parents {
+    margin-top: 12px; padding: 18px; border-radius: var(--radius-lg);
+    background: var(--accent-tint); border: 1px solid var(--border);
+  }
+  .parents p { margin: 0; font-size: 15px; }
+  .parents strong { font-weight: 800; }
+
+  /* Form */
+  .form-card {
+    margin-top: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 20px;
+  }
+  .field { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+  .field > label, legend { display: block; font-weight: 700; font-size: 15px; margin: 0 0 8px; padding: 0; }
+  .hint { font-weight: 500; color: var(--text-3); font-size: 13px; }
+  input[type="email"] {
+    width: 100%; min-height: 52px; padding: 0 16px;
+    border-radius: var(--radius-md); border: 1.5px solid var(--border);
+    background: var(--surface-alt); color: var(--text);
+    font: inherit; font-size: 16px; /* 16px stops iOS zooming on focus */
+  }
+  input[type="email"]::placeholder { color: var(--text-3); }
+  input[type="email"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+  input[type="email"][aria-invalid="true"] { border-color: var(--bad-fg); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+    border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt);
+    font-size: 15px; font-weight: 700; cursor: pointer; user-select: none;
+    transition: background-color .12s ease, border-color .12s ease;
+  }
+  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .chips.stack { flex-direction: column; }
+  .chips.stack .chip span { width: 100%; }
+
+  .hp { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+  .error { margin: 6px 0 0; color: var(--bad-fg); font-size: 14px; font-weight: 700; }
+  .banner { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--bad-bg); color: var(--bad-fg); font-size: 14px; font-weight: 700; }
+  .consent { margin: 14px 0 0; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+
+  /* Success */
+  .done-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin-bottom: 14px; }
+  .done-icon svg { width: 26px; height: 26px; }
+  .done h3 { margin: 0 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .done p { margin: 0; color: var(--text-2); }
+  .ask { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .ask h4 { margin: 0 0 4px; font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .ask .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+  footer { padding: 48px 0 max(32px, env(safe-area-inset-bottom)); color: var(--text-3); font-size: 14px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; }
+
+  [hidden] { display: none !important; }
+
+  @media (min-width: 560px) {
+    .hero { padding-top: 64px; }
+    .checks li { font-size: 15px; }
+    .form-card { padding: 28px; }
+    .chips.stack { flex-direction: row; }
+    .chips.stack .chip span { width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="bar">
+    <a class="wordmark" href="/" aria-label="Viewing Buddy home"><img class="mark" src="icon-192.png" alt="" width="30" height="30">Viewing Buddy</a>
+    <span class="pill">Coming soon</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="eyebrow">For first-time car buyers, and the parents helping them</p>
+    <h1>Your buddy for buying your <span class="hl">first car</span></h1>
+    <p class="lead">From the advert to handing over the money. <strong>Viewing Buddy checks the car, guides you through the viewing, and helps you avoid the deposit scam</strong> before you pay a penny.</p>
+    <div class="cta-row">
+      <a class="btn" href="#join">Join the waitlist</a>
+      <span class="muted">The app is coming soon. Free to join.</span>
+    </div>
+
+    <div class="check-card" aria-label="What we check before you travel">
+      <div class="check-head">
+        <p class="label">What we check before you travel</p>
+        <span class="plate" aria-hidden="true"><span class="band">UK</span><span class="reg">YOUR REG</span></span>
+      </div>
+      <ul class="checks">
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>MOT history</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Written off?</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Finance owing?</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Reported stolen?</li>
+      </ul>
+    </div>
+  </div>
+
+  <section aria-labelledby="how">
+    <h2 id="how">Three things that save first-time buyers</h2>
+    <div class="benefits">
+      <article class="benefit">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+        <div>
+          <span class="step">Before you go</span>
+          <h3>Check the car before you travel</h3>
+          <p>Put in the reg. We check its MOT history and whether it's been written off, has finance owing or is reported stolen, before you spend a Saturday driving to see it.</p>
+        </div>
+      </article>
+      <article class="benefit">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 9l1.5 1.5 3-3M9.5 15h5"/></svg></div>
+        <div>
+          <span class="step">At the car</span>
+          <h3>A step-by-step viewing guide on your phone</h3>
+          <p>Open it when you get there. It takes you through what to look at, what to ask and which paperwork to see, one step at a time. No car knowledge needed.</p>
+        </div>
+      </article>
+      <article class="benefit">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div>
+          <span class="step">Before you pay</span>
+          <h3>Don't send a deposit until we've checked it's real</h3>
+          <p>"Someone else is coming tomorrow, send £200 to hold it" is one of the oldest scams going. We look for the warning signs and check the car's records before any money moves.</p>
+        </div>
+      </article>
+    </div>
+    <div class="parents">
+      <p><strong>Parents:</strong> helping your son or daughter buy their first car? Viewing Buddy is for you too. You'll both know what to check, what to ask and when to walk away.</p>
+    </div>
+  </section>
+
+  <section id="join" aria-labelledby="join-title">
+    <h2 id="join-title">Join the waitlist</h2>
+    <p class="sub">Viewing Buddy isn't out yet. Leave your email and we'll tell you when it launches.</p>
+
+    <div class="form-card">
+      <form id="waitlist" novalidate>
+        <div class="banner" id="form-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="email">Your email</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required aria-describedby="email-error">
+          <p class="error" id="email-error" hidden>Please enter a valid email address.</p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Who are you?</legend>
+          <div class="chips stack">
+            <label class="chip"><input type="radio" name="role" value="first_car"><span>I'm buying my first car</span></label>
+            <label class="chip"><input type="radio" name="role" value="helping"><span>I'm helping someone buy</span></label>
+            <label class="chip"><input type="radio" name="role" value="other"><span>Other</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Where are you looking? <span class="hint">Pick any</span></legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="buying_where" value="facebook"><span>Facebook Marketplace</span></label>
+            <label class="chip"><input type="checkbox" name="buying_where" value="autotrader"><span>Autotrader</span></label>
+            <label class="chip"><input type="checkbox" name="buying_where" value="gumtree"><span>Gumtree</span></label>
+            <label class="chip"><input type="checkbox" name="buying_where" value="ebay"><span>eBay</span></label>
+            <label class="chip"><input type="checkbox" name="buying_where" value="dealer"><span>A dealer</span></label>
+            <label class="chip"><input type="checkbox" name="buying_where" value="not_started"><span>Not started yet</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>When are you hoping to buy?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="timeframe" value="within_month"><span>Within a month</span></label>
+            <label class="chip"><input type="radio" name="timeframe" value="1_3_months"><span>1–3 months</span></label>
+            <label class="chip"><input type="radio" name="timeframe" value="later"><span>Later</span></label>
+          </div>
+        </fieldset>
+
+        <!-- Honeypot: hidden from people, filled by bots. -->
+        <div class="hp" aria-hidden="true">
+          <label for="company">Company</label>
+          <input id="company" name="company" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button class="btn block" type="submit" id="submit">Join the waitlist</button>
+        <p class="consent">By joining, you agree we can email you about Viewing Buddy. No spam, and you can ask us to remove you at any time. See our <a href="privacy.html">privacy notice</a>.</p>
+      </form>
+
+      <div class="done" id="done" hidden tabindex="-1">
+        <div class="done-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></div>
+        <h3>You're on the list</h3>
+        <p>We'll email you when Viewing Buddy is ready.</p>
+
+        <div class="ask" id="ask">
+          <h4 id="ask-q">Bought your first car in the last year? Fancy a 15-minute chat?</h4>
+          <p class="muted">We want to hear how it went: a quick video or phone call at a time that suits you, with a £10 voucher as a thank-you. Still looking? No need. You're just who our early testers will be, and we'll be in touch.</p>
+          <div class="row">
+            <button class="btn" type="button" data-answer="yes">Yes, I've bought one</button>
+            <button class="btn ghost" type="button" data-answer="no">Not yet / no thanks</button>
+          </div>
+          <p class="error" id="ask-error" role="alert" hidden>Sorry, that didn't save. Please try again.</p>
+        </div>
+        <div id="ask-thanks" role="status" hidden>
+          <p class="muted" id="ask-thanks-text"></p>
+          <a class="btn block" id="chat-link" href="chat.html" hidden>Pick a time: 1-minute form</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>© 2026 Viewing Buddy</div>
+  <div class="links">
+    <a href="privacy.html">Privacy notice</a>
+    <a href="mailto:hello@viewingbuddy.co.uk">hello@viewingbuddy.co.uk</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // Public by design: the project URL and the anon key, the same ones the mobile app
+  // ships. Row Level Security lets this key INSERT a waitlist row and nothing else
+  // (migration 0038_waitlist.sql). Never put the service-role key here.
+  var SUPABASE_URL = 'https://bjwcxwglxvlrguhdzyhx.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqd2N4d2dseHZscmd1aGR6eWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1NTk3NjAsImV4cCI6MjA5NjEzNTc2MH0.xj6bbQhIm2rMjOyzNN17poC7SnM7J_d65pQDrdXCg7I';
+  var ATTR_KEY = 'vb_first_touch_v1';
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+  // ── Attribution ──────────────────────────────────────────────────────────────
+  // Values are clipped to the database's CHECK limits here, so an odd or very long
+  // link can never make an insert fail and cost us a sign-up.
+  function clip(v, n) {
+    if (v == null) return null;
+    v = String(v).trim();
+    return v ? v.slice(0, n) : null;
+  }
+  function videoCode(v) {
+    if (v == null) return null;
+    v = String(v).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+    return v || null;
+  }
+  // Keep only origin + path: a referrer's query string can carry other people's data.
+  // ?s= social platform code (tt, ig, x, fb, rd, yt). Kept as-is if new, shape-checked.
+  function platformCode(v) {
+    if (v == null) return null;
+    v = String(v).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
+    return v || null;
+  }
+  function cleanReferrer(r) {
+    if (!r) return null;
+    try {
+      var u = new URL(r);
+      if (u.origin === location.origin) return null; // our own pages are not a source
+      return clip(u.origin + u.pathname, 500);
+    } catch (e) {
+      return null;
+    }
+  }
+  function readCurrentTouch() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { p = { get: function () { return null; } }; }
+    return {
+      utm_source: clip(p.get('utm_source'), 100),
+      utm_medium: clip(p.get('utm_medium'), 100),
+      utm_campaign: clip(p.get('utm_campaign'), 100),
+      utm_content: clip(p.get('utm_content'), 100),
+      platform: platformCode(p.get('s')),
+      video_code: videoCode(p.get('v')),
+      referrer: cleanReferrer(document.referrer)
+    };
+  }
+  function hasCampaign(t) {
+    return !!(t && (t.utm_source || t.utm_medium || t.utm_campaign || t.utm_content || t.video_code || t.platform));
+  }
+  // First touch wins: the first visit that carried a campaign tag (utm_*, ?v= or ?s=) is
+  // kept in localStorage and credited even if they come back later and sign up from
+  // a bare link. With no stored campaign, the current visit is used as-is.
+  function resolveAttribution() {
+    var current = readCurrentTouch();
+    var stored = null;
+    try {
+      var raw = localStorage.getItem(ATTR_KEY);
+      if (raw) stored = JSON.parse(raw);
+    } catch (e) { stored = null; }
+    if (hasCampaign(stored)) {
+      return {
+        utm_source: clip(stored.utm_source, 100),
+        utm_medium: clip(stored.utm_medium, 100),
+        utm_campaign: clip(stored.utm_campaign, 100),
+        utm_content: clip(stored.utm_content, 100),
+        video_code: videoCode(stored.video_code),
+        platform: platformCode(stored.platform),
+        referrer: clip(stored.referrer, 500)
+      };
+    }
+    if (hasCampaign(current)) {
+      try { localStorage.setItem(ATTR_KEY, JSON.stringify(current)); } catch (e) { /* private mode etc. */ }
+    }
+    return current;
+  }
+  var attribution = resolveAttribution();
+
+  // ── Supabase (PostgREST) ─────────────────────────────────────────────────────
+  // return=minimal: anon has no SELECT, and never needs to read a row back.
+  function insert(table, row) {
+    return fetch(SUPABASE_URL + '/rest/v1/' + table, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(row)
+    });
+  }
+
+  // ── Form ─────────────────────────────────────────────────────────────────────
+  var form = document.getElementById('waitlist');
+  var emailEl = document.getElementById('email');
+  var emailErr = document.getElementById('email-error');
+  var formErr = document.getElementById('form-error');
+  var submitBtn = document.getElementById('submit');
+  var done = document.getElementById('done');
+  var ask = document.getElementById('ask');
+  var askQ = document.getElementById('ask-q');
+  var askErr = document.getElementById('ask-error');
+  var askThanks = document.getElementById('ask-thanks');
+  var signedUpEmail = null;
+
+  function checkedValues(name) {
+    var out = [];
+    var els = form.querySelectorAll('input[name="' + name + '"]:checked');
+    for (var i = 0; i < els.length; i++) out.push(els[i].value);
+    return out;
+  }
+  function showEmailError(on) {
+    emailErr.hidden = !on;
+    emailEl.setAttribute('aria-invalid', on ? 'true' : 'false');
+  }
+  function showSuccess(role) {
+    if (role === 'helping') {
+      askQ.textContent = 'Helped someone buy their first car in the last year? Fancy a 15-minute chat?';
+      var yesBtn = document.querySelector('#done button[data-answer="yes"]');
+      if (yesBtn) yesBtn.textContent = 'Yes, I helped';
+    }
+    form.hidden = true;
+    done.hidden = false;
+    done.focus({ preventScroll: true });
+    done.scrollIntoView({ block: 'center' });
+  }
+
+  emailEl.addEventListener('input', function () { if (!emailErr.hidden && EMAIL_RE.test(emailEl.value.trim())) showEmailError(false); });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    formErr.hidden = true;
+
+    var email = emailEl.value.trim().toLowerCase();
+    if (!EMAIL_RE.test(email) || email.length > 254) {
+      showEmailError(true);
+      emailEl.focus();
+      return;
+    }
+    showEmailError(false);
+
+    var roleVals = checkedValues('role');
+    var timeVals = checkedValues('timeframe');
+    var role = roleVals[0] || null;
+
+    // Honeypot filled: almost certainly a bot. Look successful, store nothing.
+    if (document.getElementById('company').value) {
+      showSuccess(role);
+      return;
+    }
+
+    var row = {
+      email: email,
+      role: role,
+      buying_where: checkedValues('buying_where'),
+      timeframe: timeVals[0] || null,
+      utm_source: attribution.utm_source,
+      utm_medium: attribution.utm_medium,
+      utm_campaign: attribution.utm_campaign,
+      utm_content: attribution.utm_content,
+      video_code: attribution.video_code,
+      platform: attribution.platform,
+      referrer: attribution.referrer,
+      user_agent: clip(navigator.userAgent, 400)
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Joining…';
+    insert('waitlist', row).then(function (res) {
+      // 201 = new row. 409 = this email is already on the list: that's a success too.
+      if (res.ok || res.status === 409) {
+        signedUpEmail = email;
+        showSuccess(role);
+      } else {
+        throw new Error('HTTP ' + res.status);
+      }
+    }).catch(function () {
+      formErr.textContent = "Sorry, something went wrong and you're not on the list yet. Please try again.";
+      formErr.hidden = false;
+    }).then(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Join the waitlist';
+    });
+  });
+
+  // ── Optional interview ask ───────────────────────────────────────────────────
+  // Anon cannot UPDATE, so the answer is a second INSERT (waitlist_interview); a
+  // database trigger copies it onto this email's waitlist row.
+  var askBtns = ask.querySelectorAll('button[data-answer]');
+  function setAskBusy(on) {
+    for (var i = 0; i < askBtns.length; i++) askBtns[i].disabled = on;
+  }
+  // The chat link carries only campaign tags (never the email or any answer), so the
+  // screener can credit the same video and know the person came from the waitlist.
+  function chatHref() {
+    var q = ['from=waitlist'];
+    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+    for (var k = 0; k < keys.length; k++) {
+      if (attribution[keys[k]]) q.push(keys[k] + '=' + encodeURIComponent(attribution[keys[k]]));
+    }
+    if (attribution.video_code) q.push('v=' + encodeURIComponent(attribution.video_code));
+    if (attribution.platform) q.push('s=' + encodeURIComponent(attribution.platform));
+    return 'chat.html?' + q.join('&');
+  }
+  function thank(yes) {
+    ask.hidden = true;
+    var text = document.getElementById('ask-thanks-text');
+    var link = document.getElementById('chat-link');
+    if (yes) {
+      text.textContent = 'Thank you! A few quick questions so we can find a time that works:';
+      link.href = chatHref();
+      link.hidden = false;
+    } else {
+      text.textContent = 'No problem. Thanks for joining.';
+    }
+    askThanks.hidden = false;
+  }
+  for (var i = 0; i < askBtns.length; i++) {
+    askBtns[i].addEventListener('click', function (ev) {
+      var yes = ev.currentTarget.getAttribute('data-answer') === 'yes';
+      askErr.hidden = true;
+      if (!signedUpEmail) { thank(yes); return; } // honeypot path: nothing stored
+      setAskBusy(true);
+      insert('waitlist_interview', { email: signedUpEmail, wants_interview: yes }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        thank(yes);
+      }).catch(function () {
+        askErr.hidden = false;
+        setAskBusy(false);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

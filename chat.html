@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quick chat with the founder: Viewing Buddy</title>
+<meta name="description" content="Bought your first car this year? 15–20 minutes on a video or phone call about how it went, with a £10 voucher as a thank-you.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0A0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Same tokens and components as index.html (copied: no build step, each page is self-contained). */
+  /* Colours and type come from the app's design system: dealscout/mobile/src/ui/tokens.ts.
+     Dark = "Midnight" (near-black + lime), the founder's pick and the default for most
+     phones at night. Light = the app's "Fresh" neutrals, but the accent stays lime
+     (with near-black ink on it) so the brand reads the same in both modes. */
+  :root {
+    --bg: #0A0D12;
+    --surface: #121821;
+    --surface-alt: #1A222D;
+    --border: #222C38;
+    --text: #F2F5F8;
+    --text-2: #A3AFBD;
+    --text-3: #8C98A6;
+    --accent: #C6F432;
+    --accent-pressed: #A9D61A;
+    --accent-tint: #1F2A0E;
+    --on-accent: #0A0D12;
+    --accent-ink: #C6F432;      /* accent used AS text: lime on dark */
+    --mark: transparent;        /* highlighter behind hero words (light mode only) */
+    --bad-fg: #FF8A7E;
+    --bad-bg: #2E1715;
+    --plate-yellow: #F7C928;
+    --plate-text: #11151A;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --gutter: 20px;
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F3F6;
+      --border: #E4E7EC;
+      --text: #0F172A;
+      --text-2: #4F5B6B;
+      --text-3: #667085;
+      --accent: #C6F432;
+      --accent-pressed: #A9D61A;
+      --accent-tint: #F1FBD3;
+      --on-accent: #0A0D12;
+      --accent-ink: #0F172A;    /* lime text fails contrast on white: use ink + highlighter */
+      --mark: #C6F432;
+      --bad-fg: #B42318;
+      --bad-bg: #FEF3F2;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-underline-offset: 3px; }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 max(var(--gutter), env(safe-area-inset-left)) 0 max(var(--gutter), env(safe-area-inset-right));
+  }
+
+  /* Header */
+  header { padding-top: max(18px, env(safe-area-inset-top)); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 19px; letter-spacing: -0.4px; text-decoration: none; }
+  .wordmark .mark { width: 30px; height: 30px; border-radius: 50%; flex: none; display: block; }
+  .pill {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2);
+  }
+
+  /* Hero */
+  .hero { padding: 40px 0 8px; }
+  .eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+  h1 {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(34px, 9.6vw, 52px);
+    line-height: 1.06;
+    letter-spacing: -1.2px;
+    text-wrap: balance;
+  }
+  h1 .hl { color: var(--accent-ink); background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 92%, transparent 92%); }
+  .lead { margin: 18px 0 0; font-size: 18px; line-height: 1.5; color: var(--text-2); max-width: 34em; }
+  .lead strong { color: var(--text); font-weight: 700; }
+  .cta-row { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .btn {
+    -webkit-appearance: none; appearance: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 24px;
+    border: 0; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent);
+    font: inherit; font-weight: 800; font-size: 16px; letter-spacing: -0.2px;
+    text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease, transform .1s ease;
+  }
+  .btn:hover { background: var(--accent-pressed); }
+  .btn:active { transform: scale(0.98); }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  .btn.block { width: 100%; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+  .btn.ghost:hover { background: var(--surface-alt); }
+  .muted { color: var(--text-3); font-size: 14px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* "What we check" card: illustrative, not a result */
+  .check-card {
+    margin-top: 34px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 18px;
+  }
+  .check-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .label { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); }
+  .plate { white-space: nowrap; flex: none;
+    display: inline-flex; align-items: stretch; border-radius: 6px; overflow: hidden;
+    background: var(--plate-yellow); color: var(--plate-text);
+    font-weight: 800; font-size: 15px; letter-spacing: 1.5px; line-height: 1;
+  }
+  .plate .band { background: #1D4FA0; color: #fff; font-size: 9px; letter-spacing: 0; padding: 0 5px; display: flex; align-items: flex-end; padding-bottom: 4px; }
+  .plate .reg { padding: 8px 10px; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .checks li {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-alt); border-radius: var(--radius-md);
+    padding: 12px; font-size: 14px; font-weight: 700; line-height: 1.25;
+  }
+  .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+  .tick svg { width: 13px; height: 13px; }
+
+  /* Benefits */
+  section { padding: 44px 0 0; }
+  h2 { margin: 0 0 8px; font-weight: 800; font-size: 26px; line-height: 1.15; letter-spacing: -0.6px; text-wrap: balance; }
+  .sub { margin: 0; color: var(--text-2); }
+  .benefits { display: grid; gap: 12px; margin-top: 20px; }
+  .benefit {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 18px; display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+  }
+  .benefit .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-ink); display: grid; place-items: center; }
+  .benefit .icon svg { width: 22px; height: 22px; }
+  .benefit h3 { margin: 1px 0 4px; font-size: 17px; font-weight: 800; line-height: 1.3; letter-spacing: -0.2px; }
+  .benefit p { margin: 0; color: var(--text-2); font-size: 15px; }
+  .step { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); margin-bottom: 2px; }
+
+  .parents {
+    margin-top: 12px; padding: 18px; border-radius: var(--radius-lg);
+    background: var(--accent-tint); border: 1px solid var(--border);
+  }
+  .parents p { margin: 0; font-size: 15px; }
+  .parents strong { font-weight: 800; }
+
+  /* Form */
+  .form-card {
+    margin-top: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 20px;
+  }
+  .field { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+  .field > label, legend { display: block; font-weight: 700; font-size: 15px; margin: 0 0 8px; padding: 0; }
+  .hint { font-weight: 500; color: var(--text-3); font-size: 13px; }
+  input[type="email"] {
+    width: 100%; min-height: 52px; padding: 0 16px;
+    border-radius: var(--radius-md); border: 1.5px solid var(--border);
+    background: var(--surface-alt); color: var(--text);
+    font: inherit; font-size: 16px; /* 16px stops iOS zooming on focus */
+  }
+  input[type="email"]::placeholder { color: var(--text-3); }
+  input[type="email"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+  input[type="email"][aria-invalid="true"] { border-color: var(--bad-fg); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+    border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt);
+    font-size: 15px; font-weight: 700; cursor: pointer; user-select: none;
+    transition: background-color .12s ease, border-color .12s ease;
+  }
+  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .chips.stack { flex-direction: column; }
+  .chips.stack .chip span { width: 100%; }
+
+  .hp { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+  .error { margin: 6px 0 0; color: var(--bad-fg); font-size: 14px; font-weight: 700; }
+  .banner { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--bad-bg); color: var(--bad-fg); font-size: 14px; font-weight: 700; }
+  .consent { margin: 14px 0 0; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+
+  /* Success */
+  .done-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin-bottom: 14px; }
+  .done-icon svg { width: 26px; height: 26px; }
+  .done h3 { margin: 0 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .done p { margin: 0; color: var(--text-2); }
+  .ask { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .ask h4 { margin: 0 0 4px; font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .ask .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+  footer { padding: 48px 0 max(32px, env(safe-area-inset-bottom)); color: var(--text-3); font-size: 14px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; }
+
+  [hidden] { display: none !important; }
+
+  @media (min-width: 560px) {
+    .hero { padding-top: 64px; }
+    .checks li { font-size: 15px; }
+    .form-card { padding: 28px; }
+    .chips.stack { flex-direction: row; }
+    .chips.stack .chip span { width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+  html { scroll-behavior: smooth; }
+  /* Screener-specific */
+  .hero { padding-bottom: 0; }
+  h1 { font-size: clamp(30px, 8.4vw, 44px); }
+  .progress { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+  .progress .track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+  .progress .fill { height: 100%; width: 25%; background: var(--accent); border-radius: 999px; transition: width .2s ease; }
+  .progress .count { font-size: 13px; font-weight: 700; color: var(--text-3); white-space: nowrap; }
+  select {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; min-height: 52px; padding: 0 44px 0 16px;
+    border-radius: var(--radius-md); border: 1.5px solid var(--border);
+    background: var(--surface-alt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238C98A6' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center / 16px;
+    color: var(--text); font: inherit; font-size: 16px;
+  }
+  select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+  input[type="text"], input[type="tel"] {
+    width: 100%; min-height: 52px; padding: 0 16px;
+    border-radius: var(--radius-md); border: 1.5px solid var(--border);
+    background: var(--surface-alt); color: var(--text);
+    font: inherit; font-size: 16px;
+  }
+  input[type="text"]::placeholder { color: var(--text-3); }
+  input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--bad-fg); }
+  .consent-box { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; cursor: pointer; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+  .consent-box input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); }
+  .nav { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 4px; }
+  .nav .btn.ghost { padding: 0 20px; }
+  .end h2 { font-size: 24px; }
+  .end p { margin: 0 0 16px; color: var(--text-2); }
+  .end .btn { margin-top: 4px; }
+  .chips.stack.one-col { flex-direction: column; }
+  .chips.stack.one-col .chip span { width: 100%; min-height: 48px; padding-top: 10px; padding-bottom: 10px; line-height: 1.35; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="bar">
+    <a class="wordmark" href="index.html" aria-label="Viewing Buddy home"><img class="mark" src="icon-192.png" alt="" width="30" height="30">Viewing Buddy</a>
+    <span class="pill">Research call</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero" id="intro">
+    <h1>Bought your first car this year? <span class="hl">Quick chat with the founder</span></h1>
+    <p class="lead">I'm building a UK app for people buying their first used car. I'd like to hear how it went for you: 15–20 minutes on a video or phone call, nothing to buy, and a £10 voucher as a thank-you. Takes 1 minute.</p>
+  </div>
+
+  <section aria-label="Screener questions" style="padding-top: 28px">
+    <div class="form-card">
+      <form id="screener" novalidate>
+        <div class="progress" aria-hidden="true">
+          <div class="track"><div class="fill" id="progress-fill"></div></div>
+          <span class="count" id="progress-count">1 of 4</span>
+        </div>
+        <div class="banner" id="form-error" role="alert" hidden></div>
+
+        <!-- Step 1: Q1 -->
+        <div class="step-panel" data-step="1">
+          <fieldset class="field" id="f-describes">
+            <legend>Which best describes you?</legend>
+            <div class="chips stack one-col">
+              <label class="chip"><input type="radio" name="describes" value="buyer"><span>I bought my first car myself</span></label>
+              <label class="chip"><input type="radio" name="describes" value="parent"><span>I helped my son, daughter or another family member buy their first car</span></label>
+              <label class="chip"><input type="radio" name="describes" value="looking"><span>I'm still looking for my first car</span></label>
+              <label class="chip"><input type="radio" name="describes" value="none"><span>None of these</span></label>
+            </div>
+            <p class="error" hidden>Please choose one.</p>
+          </fieldset>
+        </div>
+
+        <!-- Step 2: Q2 -->
+        <div class="step-panel" data-step="2" hidden>
+          <fieldset class="field" id="f-bought_when">
+            <legend>When was the car bought?</legend>
+            <div class="chips stack one-col">
+              <label class="chip"><input type="radio" name="bought_when" value="under_3_months"><span>Within the last 3 months</span></label>
+              <label class="chip"><input type="radio" name="bought_when" value="3_6_months"><span>3–6 months ago</span></label>
+              <label class="chip"><input type="radio" name="bought_when" value="6_12_months"><span>6–12 months ago</span></label>
+              <label class="chip"><input type="radio" name="bought_when" value="over_12_months"><span>More than 12 months ago</span></label>
+            </div>
+            <p class="error" hidden>Please choose one.</p>
+          </fieldset>
+        </div>
+
+        <!-- Step 3: Q3–Q6 -->
+        <div class="step-panel" data-step="3" hidden>
+          <fieldset class="field" id="f-bought_from">
+            <legend>Who was it bought from?</legend>
+            <div class="chips stack one-col">
+              <label class="chip"><input type="radio" name="bought_from" value="fb_private"><span>Private seller on Facebook Marketplace</span></label>
+              <label class="chip"><input type="radio" name="bought_from" value="other_private"><span>Private seller on Gumtree, eBay or AutoTrader</span></label>
+              <label class="chip"><input type="radio" name="bought_from" value="independent_dealer"><span>Independent used-car dealer</span></label>
+              <label class="chip"><input type="radio" name="bought_from" value="franchised_dealer"><span>Main or franchised dealer</span></label>
+              <label class="chip"><input type="radio" name="bought_from" value="online_retailer"><span>Online car retailer (delivered to you)</span></label>
+              <label class="chip"><input type="radio" name="bought_from" value="family_friend"><span>Family or friend</span></label>
+              <label class="chip"><input type="radio" name="bought_from" value="other"><span>Other</span></label>
+            </div>
+            <p class="error" hidden>Please choose one.</p>
+          </fieldset>
+
+          <fieldset class="field" id="f-price_band">
+            <legend>Roughly what did the car cost?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="price_band" value="under_2k"><span>Under £2,000</span></label>
+              <label class="chip"><input type="radio" name="price_band" value="2k_4k"><span>£2,000–£3,999</span></label>
+              <label class="chip"><input type="radio" name="price_band" value="4k_7k"><span>£4,000–£6,999</span></label>
+              <label class="chip"><input type="radio" name="price_band" value="7k_10k"><span>£7,000–£9,999</span></label>
+              <label class="chip"><input type="radio" name="price_band" value="10k_plus"><span>£10,000+</span></label>
+            </div>
+            <p class="error" hidden>Please choose one.</p>
+          </fieldset>
+
+          <div class="field" id="f-region">
+            <label for="region">Where in the UK are you?</label>
+            <select id="region" name="region">
+              <option value="">Choose a region</option>
+              <option value="scotland">Scotland</option>
+              <option value="northern_ireland">Northern Ireland</option>
+              <option value="wales">Wales</option>
+              <option value="north_east">North East</option>
+              <option value="north_west">North West</option>
+              <option value="yorkshire_humber">Yorkshire &amp; Humber</option>
+              <option value="east_midlands">East Midlands</option>
+              <option value="west_midlands">West Midlands</option>
+              <option value="east_of_england">East of England</option>
+              <option value="london">London</option>
+              <option value="south_east">South East</option>
+              <option value="south_west">South West</option>
+            </select>
+            <p class="error" hidden>Please choose a region.</p>
+          </div>
+
+          <fieldset class="field" id="f-age_band">
+            <legend>How old are you?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="age_band" value="under_18"><span>Under 18</span></label>
+              <label class="chip"><input type="radio" name="age_band" value="18_20"><span>18–20</span></label>
+              <label class="chip"><input type="radio" name="age_band" value="21_25"><span>21–25</span></label>
+              <label class="chip"><input type="radio" name="age_band" value="26_34"><span>26–34</span></label>
+              <label class="chip"><input type="radio" name="age_band" value="35_49"><span>35–49</span></label>
+              <label class="chip"><input type="radio" name="age_band" value="50_plus"><span>50+</span></label>
+            </div>
+            <p class="error" hidden>Please choose one.</p>
+          </fieldset>
+        </div>
+
+        <!-- Step 4: Q7–Q10 (only reached by qualified adults) -->
+        <div class="step-panel" data-step="4" hidden>
+          <div class="field" id="f-first_name">
+            <label for="first_name">First name</label>
+            <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="60">
+            <p class="error" hidden>Please enter your first name.</p>
+          </div>
+
+          <div class="field" id="f-contact">
+            <label for="contact">Email or mobile number</label>
+            <input id="contact" name="contact" type="text" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@example.com or 07…">
+            <p class="error" hidden>Please enter a valid email address or UK mobile number.</p>
+          </div>
+
+          <fieldset class="field" id="f-call_times">
+            <legend>Best time for a 15–20 min call <span class="hint">Pick any</span></legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="call_times" value="weekday_day"><span>Weekday daytime</span></label>
+              <label class="chip"><input type="checkbox" name="call_times" value="weekday_evening"><span>Weekday evening</span></label>
+              <label class="chip"><input type="checkbox" name="call_times" value="weekend"><span>Weekend</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field" id="f-consent">
+            <label class="consent-box">
+              <input type="checkbox" id="consent" name="consent">
+              <span>I'm happy for Viewing Buddy to contact me about a research call. My details are used only to arrange the call and are deleted within 90 days. Privacy questions: <a href="mailto:hello@viewingbuddy.co.uk">hello@viewingbuddy.co.uk</a> (<a href="privacy.html">privacy notice</a>)</span>
+            </label>
+            <p class="error" hidden>Please tick to agree so we can contact you.</p>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button class="btn ghost" type="button" id="back" hidden>Back</button>
+          <button class="btn" type="submit" id="next" style="grid-column: 2">Next</button>
+        </div>
+      </form>
+
+      <!-- End screens -->
+      <div class="end" id="end-qualified" hidden tabindex="-1">
+        <div class="done-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></div>
+        <h2>Thanks!</h2>
+        <p>I'll be in touch within 48 hours to book a time.</p>
+      </div>
+
+      <div class="end" id="end-looking" hidden tabindex="-1">
+        <h2>Thanks!</h2>
+        <p>For now I'm only speaking to people who've already bought their first car.</p>
+        <p class="if-not-waitlist">You're exactly who Viewing Buddy is for, though. Join the waitlist and we'll tell you when the app launches.</p>
+        <p class="if-waitlist" hidden>You're on the waitlist, so you'll hear from us as soon as the app is ready.</p>
+        <a class="btn block waitlist-link if-not-waitlist" href="index.html#join">Join the waitlist</a>
+      </div>
+
+      <div class="end" id="end-unqualified" hidden tabindex="-1">
+        <h2>Thanks so much</h2>
+        <p class="if-not-waitlist">I'm only speaking to recent buyers for now, but you can join the waitlist at viewingbuddy.co.uk.</p>
+        <p class="if-waitlist" hidden>I'm only speaking to recent buyers for now. You're on the waitlist, so you'll hear from us when the app launches.</p>
+        <a class="btn block waitlist-link if-not-waitlist" href="index.html#join">Join the waitlist</a>
+      </div>
+
+      <div class="end" id="end-under18" hidden tabindex="-1">
+        <h2>Thanks!</h2>
+        <p>For now I'm only speaking to people 18+, but a parent who helped is very welcome to sign up.</p>
+        <a class="btn ghost block waitlist-link" href="index.html">Back to Viewing Buddy</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>© 2026 Viewing Buddy</div>
+  <div class="links">
+    <a href="privacy.html">Privacy notice</a>
+    <a href="mailto:hello@viewingbuddy.co.uk">hello@viewingbuddy.co.uk</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // Public by design (same as index.html): RLS lets this key INSERT a screener row and
+  // nothing else (migration 0038_waitlist.sql). Never put the service-role key here.
+  var SUPABASE_URL = 'https://bjwcxwglxvlrguhdzyhx.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqd2N4d2dseHZscmd1aGR6eWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1NTk3NjAsImV4cCI6MjA5NjEzNTc2MH0.xj6bbQhIm2rMjOyzNN17poC7SnM7J_d65pQDrdXCg7I';
+  var ATTR_KEY = 'vb_first_touch_v1'; // shared with index.html (same origin)
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  var PHONE_RE = /^(\+44|0044|0)7\d{9}$/;    // UK mobile, after stripping spaces etc.
+  var TOTAL_STEPS = 4;
+
+  // ── Attribution (same rules as index.html) ───────────────────────────────────
+  function clip(v, n) {
+    if (v == null) return null;
+    v = String(v).trim();
+    return v ? v.slice(0, n) : null;
+  }
+  function videoCode(v) {
+    if (v == null) return null;
+    v = String(v).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+    return v || null;
+  }
+  // ?s= social platform code (tt, ig, x, fb, rd, yt). Kept as-is if new, shape-checked.
+  function platformCode(v) {
+    if (v == null) return null;
+    v = String(v).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
+    return v || null;
+  }
+  function cleanReferrer(r) {
+    if (!r) return null;
+    try {
+      var u = new URL(r);
+      if (u.origin === location.origin) return null;
+      return clip(u.origin + u.pathname, 500);
+    } catch (e) {
+      return null;
+    }
+  }
+  var params;
+  try { params = new URLSearchParams(location.search); } catch (e) { params = { get: function () { return null; } }; }
+  function readCurrentTouch() {
+    return {
+      utm_source: clip(params.get('utm_source'), 100),
+      utm_medium: clip(params.get('utm_medium'), 100),
+      utm_campaign: clip(params.get('utm_campaign'), 100),
+      utm_content: clip(params.get('utm_content'), 100),
+      platform: platformCode(params.get('s')),
+      video_code: videoCode(params.get('v')),
+      referrer: cleanReferrer(document.referrer)
+    };
+  }
+  function hasCampaign(t) {
+    return !!(t && (t.utm_source || t.utm_medium || t.utm_campaign || t.utm_content || t.video_code || t.platform));
+  }
+  function resolveAttribution() {
+    var current = readCurrentTouch();
+    var stored = null;
+    try {
+      var raw = localStorage.getItem(ATTR_KEY);
+      if (raw) stored = JSON.parse(raw);
+    } catch (e) { stored = null; }
+    if (hasCampaign(stored)) {
+      return {
+        utm_source: clip(stored.utm_source, 100),
+        utm_medium: clip(stored.utm_medium, 100),
+        utm_campaign: clip(stored.utm_campaign, 100),
+        utm_content: clip(stored.utm_content, 100),
+        video_code: videoCode(stored.video_code),
+        platform: platformCode(stored.platform),
+        referrer: clip(stored.referrer, 500)
+      };
+    }
+    if (hasCampaign(current)) {
+      try { localStorage.setItem(ATTR_KEY, JSON.stringify(current)); } catch (e) { /* private mode etc. */ }
+    }
+    return current;
+  }
+  var attribution = resolveAttribution();
+  var viaWaitlist = params.get('from') === 'waitlist';
+
+  // Links back to the waitlist carry only campaign tags, never answers or contact details.
+  (function () {
+    var q = [];
+    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+    for (var k = 0; k < keys.length; k++) {
+      if (attribution[keys[k]]) q.push(keys[k] + '=' + encodeURIComponent(attribution[keys[k]]));
+    }
+    if (attribution.video_code) q.push('v=' + encodeURIComponent(attribution.video_code));
+    if (attribution.platform) q.push('s=' + encodeURIComponent(attribution.platform));
+    if (!q.length) return;
+    var links = document.querySelectorAll('a.waitlist-link');
+    for (var i = 0; i < links.length; i++) {
+      var parts = links[i].getAttribute('href').split('#');
+      links[i].setAttribute('href', parts[0] + '?' + q.join('&') + (parts[1] ? '#' + parts[1] : ''));
+    }
+  })();
+  (function () {
+    var show = document.querySelectorAll(viaWaitlist ? '.if-waitlist' : '.if-not-waitlist');
+    var hide = document.querySelectorAll(viaWaitlist ? '.if-not-waitlist' : '.if-waitlist');
+    for (var i = 0; i < show.length; i++) show[i].hidden = false;
+    for (var j = 0; j < hide.length; j++) hide[j].hidden = true;
+  })();
+
+  function insertRow(row) {
+    return fetch(SUPABASE_URL + '/rest/v1/interview_screener', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(row)
+    });
+  }
+  function baseRow(track, boughtWhen) {
+    return {
+      track: track,
+      bought_when: boughtWhen,
+      via_waitlist: viaWaitlist,
+      utm_source: attribution.utm_source,
+      utm_medium: attribution.utm_medium,
+      utm_campaign: attribution.utm_campaign,
+      utm_content: attribution.utm_content,
+      video_code: attribution.video_code,
+      platform: attribution.platform,
+      referrer: attribution.referrer,
+      user_agent: clip(navigator.userAgent, 400)
+    };
+  }
+
+  // ── Steps ────────────────────────────────────────────────────────────────────
+  var form = document.getElementById('screener');
+  var panels = form.querySelectorAll('.step-panel');
+  var backBtn = document.getElementById('back');
+  var nextBtn = document.getElementById('next');
+  var formErr = document.getElementById('form-error');
+  var step = 1;
+
+  function radio(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  }
+  function checked(name) {
+    var out = [];
+    var els = form.querySelectorAll('input[name="' + name + '"]:checked');
+    for (var i = 0; i < els.length; i++) out.push(els[i].value);
+    return out;
+  }
+  function setError(fieldId, on) {
+    var f = document.getElementById(fieldId);
+    var err = f.querySelector('.error');
+    if (err) err.hidden = !on;
+    var ctl = f.querySelector('input[type="text"], select');
+    if (ctl) ctl.setAttribute('aria-invalid', on ? 'true' : 'false');
+    return on;
+  }
+  function need(fieldId, value) {
+    return !setError(fieldId, !value);
+  }
+  function show(n) {
+    step = n;
+    for (var i = 0; i < panels.length; i++) panels[i].hidden = Number(panels[i].getAttribute('data-step')) !== n;
+    backBtn.hidden = n === 1;
+    nextBtn.textContent = n === TOTAL_STEPS ? 'Send' : 'Next';
+    document.getElementById('progress-fill').style.width = (n / TOTAL_STEPS * 100) + '%';
+    document.getElementById('progress-count').textContent = n + ' of ' + TOTAL_STEPS;
+    formErr.hidden = true;
+    var first = panels[n - 1].querySelector('legend, label');
+    form.scrollIntoView({ block: 'start' });
+    if (first && n > 1) {
+      var ctl = panels[n - 1].querySelector('input, select');
+      if (ctl) ctl.focus({ preventScroll: true });
+    }
+  }
+  function end(id) {
+    form.hidden = true;
+    var el = document.getElementById(id);
+    el.hidden = false;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'center' });
+  }
+  function normalisePhone(v) { return v.replace(/[\s\-().]/g, ''); }
+  function validContact(v) {
+    if (!v || v.length > 254) return false;
+    return EMAIL_RE.test(v) || PHONE_RE.test(normalisePhone(v));
+  }
+
+  backBtn.addEventListener('click', function () { if (step > 1) show(step - 1); });
+
+  // Clear a field's error as soon as it's answered.
+  form.addEventListener('change', function (ev) {
+    var f = ev.target.closest('.field');
+    if (f && f.id) setError(f.id, false);
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var describes = radio('describes');
+
+    if (step === 1) {
+      if (!need('f-describes', describes)) return;
+      if (describes === 'looking') return end('end-looking');   // nothing stored
+      if (describes === 'none') return end('end-unqualified');  // nothing stored
+      return show(2);
+    }
+
+    if (step === 2) {
+      var when = radio('bought_when');
+      if (!need('f-bought_when', when)) return;
+      if (when === 'over_12_months') {
+        // Anonymous row (no name/contact) so the funnel can be counted. Fire and forget.
+        try { insertRow(baseRow(describes, when)).catch(function () {}); } catch (e) { /* ignore */ }
+        return end('end-unqualified');
+      }
+      return show(3);
+    }
+
+    if (step === 3) {
+      var ok = need('f-bought_from', radio('bought_from'));
+      ok = need('f-price_band', radio('price_band')) && ok;
+      ok = need('f-region', document.getElementById('region').value) && ok;
+      ok = need('f-age_band', radio('age_band')) && ok;
+      if (!ok) {
+        var firstErr = form.querySelector('.step-panel[data-step="3"] .error:not([hidden])');
+        if (firstErr) firstErr.closest('.field').scrollIntoView({ block: 'center' });
+        return;
+      }
+      // Under 18: polite decline. No contact fields, and nothing is stored.
+      if (radio('age_band') === 'under_18') return end('end-under18');
+      return show(4);
+    }
+
+    // Step 4: contact + consent, then the one insert for a qualified adult.
+    var name = document.getElementById('first_name').value.trim();
+    var contactRaw = document.getElementById('contact').value.trim();
+    var consent = document.getElementById('consent').checked;
+    var ok4 = need('f-first_name', name);
+    ok4 = !setError('f-contact', !validContact(contactRaw)) && ok4;
+    ok4 = !setError('f-consent', !consent) && ok4;
+    if (!ok4) return;
+
+    var contact = EMAIL_RE.test(contactRaw) ? contactRaw.toLowerCase() : normalisePhone(contactRaw);
+    var row = baseRow(describes, radio('bought_when'));
+    row.bought_from = radio('bought_from');
+    row.price_band = radio('price_band');
+    row.region = document.getElementById('region').value;
+    row.age_band = radio('age_band');
+    row.first_name = name.slice(0, 60);
+    row.contact = contact.slice(0, 254);
+    row.call_times = checked('call_times');
+    row.consent = true;
+
+    nextBtn.disabled = true;
+    nextBtn.textContent = 'Sending…';
+    insertRow(row).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      end('end-qualified');
+    }).catch(function () {
+      formErr.textContent = "Sorry, that didn't send. Please try again, or email hello@viewingbuddy.co.uk.";
+      formErr.hidden = false;
+      formErr.scrollIntoView({ block: 'center' });
+    }).then(function () {
+      nextBtn.disabled = false;
+      nextBtn.textContent = 'Send';
+    });
+  });
+})();
+</script>
+</body>
+</html>
