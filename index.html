@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Viewing Buddy: is this used car worth it?</title>
-<meta name="description" content="Paste the advert or the reg. Viewing Buddy checks the price, the history and the seller, then walks you through the viewing. Coming soon: join the waitlist.">
+<meta name="description" content="Show it the car however you like: a screenshot, a link, a photo of the plate or the reg. Viewing Buddy checks the price, the history and the seller, then walks you through the viewing. Coming soon: join the waitlist.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Viewing Buddy: is this car worth it?">
 <meta property="og:description" content="Know before you pay. Viewing Buddy checks the price, the history and the seller, then walks you through the viewing. Coming soon: join the waitlist.">
@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo/demo.css">
+<link rel="stylesheet" href="game/game.css">
 <style>
   /* Colours and type come from the app's design system: dealscout/mobile/src/ui/tokens.ts.
      Dark = "Midnight" (near-black + lime), the founder's pick and the default for most
@@ -150,7 +152,7 @@
   .btn.ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
   .btn.ghost:hover { background: var(--surface-alt); }
   .muted { color: var(--text-3); font-size: 14px; }
-  .soon { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; font-weight: 700; }
+  .soon { margin: 16px 0 0; display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; font-weight: 700; }
   .soon .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; box-shadow: 0 0 0 3px var(--accent-tint); }
 
   /* Phone frame. --w sets the size; everything else scales from it. */
@@ -177,7 +179,7 @@
       linear-gradient(var(--border), var(--border)) 50% 92% / 80% 6% no-repeat,
       var(--surface-alt);
   }
-  .screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .screen img, .screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   .hero-visual { display: flex; flex-direction: column; align-items: center; }
   .stage { position: relative; display: flex; justify-content: center; padding: 8px 0 0; }
@@ -190,7 +192,7 @@
   .stage .phone { --w: min(212px, 58vw); z-index: 1; }
   .mascot {
     position: absolute; z-index: 2;
-    width: calc(min(212px, 58vw) * 0.4); height: auto;
+    --vb-size: calc(min(212px, 58vw) * 0.4);
     left: calc(min(212px, 58vw) * -0.26); bottom: 5%;
     transform: rotate(-8deg);
     filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
@@ -199,6 +201,50 @@
     margin-top: 14px;
     font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3);
   }
+
+  /* "Show it anything": the four ways in */
+  .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0 0; list-style: none; padding: 0; }
+  .way {
+    position: relative; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .way h3 { font-size: 16px; margin: 0; }
+  .way p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.4; }
+  .way .scene { height: 76px; border-radius: var(--radius-md); background: var(--surface-alt); position: relative; display: grid; place-items: center; overflow: hidden; }
+  .plate {
+    font: 800 17px/1 "Arial Narrow", "Helvetica Neue", Arial, sans-serif; letter-spacing: 1px;
+    background: #F7D117; color: #111; border-radius: 5px; padding: 7px 10px 7px 20px; position: relative; white-space: nowrap;
+  }
+  .plate::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: #1F4FBF; border-radius: 5px 0 0 5px; }
+  /* screenshot: a mini advert that gets snapped */
+  .s-shot .ad { width: 66%; height: 56px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); display: grid; grid-template-columns: 38% 1fr; gap: 6px; padding: 6px; }
+  .s-shot .ad i { border-radius: 4px; background: var(--accent); }
+  .s-shot .ad b { display: block; height: 7px; border-radius: 4px; background: var(--border); margin: 4px 0; }
+  .s-shot .ad b:first-child { width: 80%; background: var(--text-3); }
+  .s-shot .ad b:last-child { width: 45%; }
+  .s-shot::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; animation: vb-flash 3.2s infinite; pointer-events: none; }
+  @keyframes vb-flash { 0%, 70%, 100% { opacity: 0; } 73% { opacity: .7; } }
+  /* link: a URL that types itself */
+  .s-link .url { width: 88%; display: flex; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+  .s-link .url span { display: inline-block; clip-path: inset(0 100% 0 0); animation: vb-type 3.2s steps(19) infinite; }
+  .s-link .url::after { content: ""; margin-left: -1px; width: 2px; height: 14px; background: var(--accent-ink); flex: none; animation: vb-caret .8s steps(1) infinite; }
+  @keyframes vb-type { 0% { clip-path: inset(0 100% 0 0); } 55%, 100% { clip-path: inset(0 0 0 0); } }
+  @keyframes vb-caret { 50% { opacity: 0; } }
+  /* photo: viewfinder corners and a scan line over a plate */
+  .s-photo .vf { position: absolute; inset: 12px 16%; border: 3px solid var(--accent-ink); border-radius: 10px;
+    -webkit-mask: linear-gradient(#000 0 0) top left / 16px 16px no-repeat, linear-gradient(#000 0 0) top right / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom left / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom right / 16px 16px no-repeat;
+            mask: linear-gradient(#000 0 0) top left / 16px 16px no-repeat, linear-gradient(#000 0 0) top right / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom left / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom right / 16px 16px no-repeat; }
+  .s-photo .scan { position: absolute; left: 20%; right: 20%; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: vb-scan 1.8s ease-in-out infinite alternate; }
+  @keyframes vb-scan { from { top: 18px; } to { top: 56px; } }
+  /* reg: characters typing into a plate */
+  .s-reg .plate span { display: inline-block; clip-path: inset(0 100% 0 0); animation: vb-type-reg 3.2s steps(8) infinite; }
+  @keyframes vb-type-reg { 0% { clip-path: inset(0 100% 0 0); } 50%, 100% { clip-path: inset(0 0 0 0); } }
+  .ways-note { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; color: var(--text-2); font-size: 15px; }
+  .ways-note vb-buddy { --vb-size: 44px; flex: none; }
+
+  /* Slots for the interactive pieces (their own CSS lives in demo/ and game/) */
+  #try, #game { scroll-margin-top: 12px; }
 
   /* Sections */
   section { padding-top: 64px; }
@@ -323,6 +369,7 @@
     .form-card { padding: 24px; }
   }
   @media (min-width: 640px) {
+    .ways { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .card { padding: 22px; }
     .who { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -340,7 +387,7 @@
     .eyebrow { font-size: 14px; }
     .lead { font-size: 20px; }
     .stage .phone { --w: 290px; }
-    .mascot { width: 116px; left: -76px; bottom: 7%; }
+    .mascot { --vb-size: 116px; left: -76px; bottom: 7%; }
     section { padding-top: 96px; }
     .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .who { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -348,6 +395,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
+    .way *, .way::after { animation: none !important; }
+    .s-link .url span, .s-reg .plate span { clip-path: none; }
     html { scroll-behavior: auto; }
   }
 </style>
@@ -363,31 +412,81 @@
 <main>
   <div class="wrap hero">
     <div class="hero-copy">
-      <p class="eyebrow">For anyone buying a used car in the UK</p>
-      <h1>Is this car worth it?<br> <span class="hl">Know before you pay.</span></h1>
-      <p class="lead">Paste the advert or the reg. <strong>Viewing Buddy checks the price, the history and the seller</strong>, then walks you through the viewing.</p>
+      <p class="eyebrow" data-buddy="Hiya. I'm your viewing buddy.">For anyone buying a used car in the UK</p>
+      <h1 data-buddy="Found a car?&lt;br&gt; &lt;span class=&quot;hl&quot;&gt;Show me. I'll tell you if it's worth it.&lt;/span&gt;">Is this car worth it?<br> <span class="hl">Know before you pay.</span></h1>
+      <p class="lead" data-buddy="Send me a screenshot, a link, a photo of the plate, or just the reg. &lt;strong&gt;I'll check the price, the history and the seller&lt;/strong&gt;, then walk you round the car.">Show it the car however you like. <strong>Viewing Buddy checks the price, the history and the seller</strong>, then walks you through the viewing.</p>
       <div class="cta-row">
         <a class="btn" href="#join">Join the waitlist</a>
-        <span class="soon"><span class="dot" aria-hidden="true"></span>Coming soon · free to join</span>
+        <a class="btn ghost" href="#try">Try a sample car</a>
       </div>
+      <p class="soon"><span class="dot" aria-hidden="true"></span>Coming soon · free to join</p>
     </div>
 
     <div class="hero-visual">
       <div class="stage">
         <figure class="phone">
-          <div class="screen"><img src="img/screen-verdict.png" width="390" height="844" alt="Early preview of the Viewing Buddy app: the verdict on a used car" decoding="async" fetchpriority="high" onerror="this.hidden=true"></div>
+          <div class="screen">
+            <video id="hero-video" muted loop playsinline preload="metadata" poster="media/hero-poster.jpg"
+              aria-label="Animation: Viewing Buddy reads a sample advert, checks the price, the history and recalls, and says what to offer">
+              <source src="media/hero-loop.webm" type="video/webm">
+              <source src="media/hero-loop.mp4" type="video/mp4">
+            </video>
+            <img id="hero-still" src="img/screen-verdict.png" width="390" height="844" alt="Early preview of the Viewing Buddy app: the verdict on a used car" decoding="async" hidden>
+          </div>
         </figure>
-        <img class="mascot" src="mascot.png" width="240" height="277" alt="" aria-hidden="true">
       </div>
-      <span class="preview-tag">Early preview</span>
+      <span class="preview-tag">Animated preview · sample car</span>
     </div>
   </div>
+
+
+  <section class="wrap" aria-labelledby="ways-title">
+    <div class="section-head">
+      <span class="kicker">Show it anything</span>
+      <h2 id="ways-title" data-buddy="Whatever you've got, I'll read it">Whatever you've got, it reads it</h2>
+      <p class="sub" data-buddy="No forms, no copying details out by hand. Just show me the car.">No forms, no copying details out by hand.</p>
+    </div>
+    <ul class="ways">
+      <li class="way">
+        <div class="scene s-shot" aria-hidden="true"><div class="ad"><i></i><div><b></b><b></b><b></b></div></div></div>
+        <h3>A screenshot</h3>
+        <p>Of the advert, from any site or app.</p>
+      </li>
+      <li class="way">
+        <div class="scene s-link" aria-hidden="true"><div class="url"><span>…/item/2016-picanto</span></div></div>
+        <h3>A link</h3>
+        <p>Paste it in and it reads the advert.</p>
+      </li>
+      <li class="way">
+        <div class="scene s-photo" aria-hidden="true"><span class="plate">AB16 CDE</span><span class="vf"></span><span class="scan"></span></div>
+        <h3>A photo</h3>
+        <p>At the car? Point your camera at the plate.</p>
+      </li>
+      <li class="way">
+        <div class="scene s-reg" aria-hidden="true"><span class="plate"><span>AB16 CDE</span></span></div>
+        <h3>The reg</h3>
+        <p>Just the number plate works too.</p>
+      </li>
+    </ul>
+    <p class="ways-note"><vb-buddy face="happy" aria-hidden="true"></vb-buddy><span data-buddy="Go on, try me on a sample car below.">See it work on a sample car below.</span></p>
+  </section>
+
+  <section id="try" class="wrap" aria-labelledby="try-title">
+    <div class="section-head">
+      <span class="kicker">Try it</span>
+      <h2 id="try-title" data-buddy="Go on, show me a car">Have a go with a sample car</h2>
+      <p class="sub" data-buddy="Pick one, pick how you'd show me, and see what I say.">Pick a car, pick how you'd show it, and see what comes back.</p>
+    </div>
+    <div class="try-stage" data-try>
+      <p class="try-nojs">This demo needs JavaScript switched on.</p>
+    </div>
+  </section>
 
   <section class="wrap" aria-labelledby="checks-title">
     <div class="section-head">
       <span class="kicker">What it checks</span>
-      <h2 id="checks-title">Four answers before you hand over a penny</h2>
-      <p class="sub">The things that catch buyers out, checked from one advert or number plate.</p>
+      <h2 id="checks-title" data-buddy="I'll answer four things before you hand over a penny">Four answers before you hand over a penny</h2>
+      <p class="sub" data-buddy="The stuff that catches people out. I check it all from one advert or plate.">The things that catch buyers out, checked from one advert or number plate.</p>
     </div>
     <div class="cards">
       <article class="card">
@@ -441,34 +540,39 @@
     </div>
   </section>
 
+
+  <section id="game" class="wrap" aria-label="Spot the scam game">
+    <noscript><p>Spot the scam needs JavaScript to play.</p></noscript>
+  </section>
+
   <section class="wrap" aria-labelledby="how-title">
     <div class="section-head">
       <span class="kicker">How it works</span>
-      <h2 id="how-title">Three steps, from advert to handshake</h2>
+      <h2 id="how-title" data-buddy="From advert to handshake, I've got you">Three steps, from advert to handshake</h2>
     </div>
     <ol class="steps">
       <li>
-        <figure class="phone"><div class="screen"><img src="img/screen-check.png" width="390" height="844" alt="Early preview: pasting an advert or reg" loading="lazy" decoding="async" onerror="this.hidden=true"></div></figure>
+        <figure class="phone"><div class="screen"><img src="img/screen-check.png" width="390" height="844" alt="Early preview: starting a check from an advert or reg" loading="lazy" decoding="async" onerror="this.hidden=true"></div></figure>
         <div>
           <span class="num" aria-hidden="true">1</span>
-          <h3>Paste the advert or reg</h3>
-          <p>Copy the link to the advert, or just type the number plate.</p>
+          <h3 data-buddy="Show me the car">Show it the car</h3>
+          <p data-buddy="A screenshot, a link, a photo of the plate or the reg. Whatever's easiest.">A screenshot, a link, a photo of the plate or the reg.</p>
         </div>
       </li>
       <li>
         <figure class="phone"><div class="screen"><img src="img/screen-verdict.png" width="390" height="844" alt="Early preview: the verdict screen" loading="lazy" decoding="async" onerror="this.hidden=true"></div></figure>
         <div>
           <span class="num" aria-hidden="true">2</span>
-          <h3>Get the verdict</h3>
-          <p>Fair price, hidden history and seller red flags, in plain English.</p>
+          <h3 data-buddy="I give you the verdict">Get the verdict</h3>
+          <p data-buddy="Fair price, hidden history and dodgy-seller signs, in plain English.">Fair price, hidden history and seller red flags, in plain English.</p>
         </div>
       </li>
       <li>
         <figure class="phone"><div class="screen"><img src="img/screen-viewing.png" width="390" height="844" alt="Early preview: the step-by-step viewing guide" loading="lazy" decoding="async" onerror="this.hidden=true"></div></figure>
         <div>
           <span class="num" aria-hidden="true">3</span>
-          <h3>Get guided through the viewing</h3>
-          <p>Open it at the car and go step by step, so nothing gets missed.</p>
+          <h3 data-buddy="I walk you round the car">Get guided through the viewing</h3>
+          <p data-buddy="Open me at the car and we'll go step by step, so nothing gets missed.">Open it at the car and go step by step, so nothing gets missed.</p>
         </div>
       </li>
     </ol>
@@ -477,7 +581,7 @@
   <section class="wrap" aria-labelledby="who-title">
     <div class="section-head">
       <span class="kicker">Who it's for</span>
-      <h2 id="who-title">For anyone buying a used car</h2>
+      <h2 id="who-title" data-buddy="Anyone buying a used car, really">For anyone buying a used car</h2>
     </div>
     <div class="who">
       <div class="who-card">
@@ -507,7 +611,7 @@
     <div class="section-head">
       <span class="kicker">Coming soon</span>
       <h2 id="join-title">Join the waitlist</h2>
-      <p class="sub">Viewing Buddy isn't out yet. Leave your email and we'll tell you when it launches. It's free to join.</p>
+      <p class="sub" data-buddy="I'm not out yet. Leave your email and I'll tell you the day I launch. It's free to join.">Viewing Buddy isn't out yet. Leave your email and we'll tell you when it launches. It's free to join.</p>
     </div>
 
     <div class="form-card">
@@ -596,6 +700,53 @@
   </div>
 </footer>
 
+<script src="buddy.js"></script>
+<script src="demo/demo.js" defer></script>
+<script src="game/game.js" defer></script>
+<script>
+// Page extras: hero video, buddy-voice copy variant.
+(function () {
+  'use strict';
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  // Hero video: play only when motion is welcome and the file loads; otherwise the
+  // poster (or the app screenshot, if even that is missing) stands in.
+  var v = document.getElementById('hero-video');
+  var still = document.getElementById('hero-still');
+  function fallback() { if (v) v.hidden = true; if (still) still.hidden = false; }
+  if (v) {
+    var sources = v.querySelectorAll('source');
+    var last = sources[sources.length - 1];
+    if (last) last.addEventListener('error', fallback);
+    v.addEventListener('error', fallback);
+    if (!reduce) {
+      v.setAttribute('autoplay', '');
+      var p = v.play && v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+
+  // Experiment D: the same page in the buddy's own voice. ?voice=buddy swaps any
+  // element's copy for its data-buddy text. Values are page-authored, never user input.
+  // #buddy-voice does the same and can be toggled without a reload.
+  var els = document.querySelectorAll('[data-buddy]');
+  var plain = [];
+  for (var k = 0; k < els.length; k++) plain.push(els[k].innerHTML);
+  function setVoice() {
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('voice'); } catch (e) {}
+    // Sticky: in-page links (#try, #join) keep the voice; #plain switches it off.
+    var was = document.documentElement.getAttribute('data-voice') === 'buddy';
+    var on = q === 'buddy' || location.hash === '#buddy-voice' || (was && location.hash !== '#plain');
+    if (on) document.documentElement.setAttribute('data-voice', 'buddy');
+    else document.documentElement.removeAttribute('data-voice');
+    for (var j = 0; j < els.length; j++) els[j].innerHTML = on ? els[j].getAttribute('data-buddy') : plain[j];
+  }
+  setVoice();
+  window.addEventListener('hashchange', setVoice);
+})();
+</script>
 <script>
 (function () {
   'use strict';

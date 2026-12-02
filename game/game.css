@@ -1,0 +1,242 @@
+/* Spot the scam (#game). Colours come from the host page's tokens (--bg, --surface, --accent, ...). */
+.scam { color: var(--text); font-family: var(--font, "Plus Jakarta Sans", system-ui, sans-serif); }
+.scam *, .scam *::before, .scam *::after { box-sizing: border-box; }
+.scam p { margin: 0; }
+.scam :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px; }
+.scam-ic { width: 18px; height: 18px; flex: none; }
+
+.scam-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+
+/* Head: title, honesty label, buddy + speech bubble */
+.scam-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3, var(--text-2)); }
+.scam .scam-title {
+  margin: 0; font-weight: 800; font-size: clamp(28px, 7.6vw, 42px); line-height: 1.08; letter-spacing: -.9px; text-wrap: balance;
+}
+.scam .scam-title:focus { outline: none; }
+.scam-label {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 12px !important;
+  padding: 5px 11px 5px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-fg);
+  font-size: 14px; font-weight: 800;
+}
+.scam-label .scam-ic { width: 16px; height: 16px; }
+.scam-host { display: flex; align-items: flex-end; gap: 6px; margin-top: 14px; }
+.scam-buddy { --vb-size: 86px; flex: none; margin-left: -6px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .25)); }
+.scam-bubble {
+  position: relative; flex: 1; min-width: 0; margin-bottom: 26px !important;
+  padding: 12px 14px; border-radius: 18px 18px 18px 6px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  font-size: 16px; font-weight: 700; line-height: 1.4;
+}
+.scam-bubble::before {
+  content: ""; position: absolute; left: -7px; bottom: 9px; width: 12px; height: 12px;
+  background: var(--surface); border-left: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border);
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+.scam-say { animation: scam-say .35s cubic-bezier(.3, 1.5, .5, 1); transform-origin: 0 100%; }
+@keyframes scam-say { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* The advert: an invented, neutral marketplace look */
+.scam-ad {
+  position: relative; padding: 12px 14px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl, 20px);
+  box-shadow: 0 24px 48px -32px rgba(0, 0, 0, .55);
+}
+.scam-tape {
+  position: absolute; z-index: 3; top: -12px; right: 18px; padding: 5px 14px;
+  background: var(--warn-bg); color: var(--warn-fg); border: 1px dashed currentColor; border-radius: 3px;
+  font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  transform: rotate(4deg); box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .3);
+}
+.scam-ad-bar { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 8px; color: var(--text-2); font-size: 14px; font-weight: 700; }
+.scam-ad-bar-r { margin-left: auto; display: inline-flex; gap: 14px; padding-right: 2px; }
+
+/* Every tappable part of the advert */
+.scam-hit {
+  -webkit-appearance: none; appearance: none; position: relative;
+  margin: 0; border: 0; border-radius: 12px; background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  min-height: 44px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s ease, transform .12s ease;
+}
+@media (hover: hover) { .scam[data-state="play"] .scam-hit:hover { background: var(--surface-alt); } }
+.scam[data-state="play"] .scam-hit:active { transform: scale(.98); }
+.scam-hit[aria-pressed="true"] { background: var(--accent-tint); }
+.scam[data-state="reveal"] .scam-hit { cursor: default; }
+/* Hand-drawn marker ring */
+.scam-hit::after {
+  content: ""; position: absolute; inset: -4px; pointer-events: none;
+  border: 3px solid var(--accent-ink);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  opacity: 0; transform: rotate(-1.2deg) scale(1.05);
+  transition: opacity .18s ease, transform .25s cubic-bezier(.3, 1.6, .5, 1);
+}
+.scam-hit[aria-pressed="true"]::after, .scam-hit[data-result]::after { opacity: 1; transform: rotate(-1.2deg); }
+.scam-pin {
+  position: absolute; z-index: 2; top: -11px; left: -9px;
+  display: none; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+  background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--accent-ink);
+  font-size: 14px; font-weight: 800; line-height: 1;
+}
+.scam-pin .scam-ic { width: 15px; height: 15px; stroke-width: 3; }
+.scam-hit[aria-pressed="true"] .scam-pin, .scam-hit[data-result] .scam-pin { display: grid; animation: scam-pop .3s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes scam-pop { from { transform: scale(.3); } to { transform: none; } }
+
+/* Revealed states: red ring for flags (solid = caught, dashed = missed), grey for fine */
+.scam-hit[data-result="caught"], .scam-hit[data-result="missed"] { background: var(--bad-bg); }
+.scam-hit[data-result="caught"]::after { border-color: var(--bad-fg); }
+.scam-hit[data-result="missed"]::after { border-color: var(--bad-fg); border-style: dashed; }
+.scam-hit[data-result="missed"] .scam-pin { background: var(--bad-fg); color: var(--surface); box-shadow: 0 0 0 2px var(--surface); }
+.scam-hit[data-result="fine"] { background: var(--surface-alt); }
+.scam-hit[data-result="fine"]::after { border-color: var(--text-3, var(--text-2)); border-style: dashed; }
+.scam-hit[data-result="fine"] .scam-pin { background: var(--surface-alt); color: var(--text); box-shadow: 0 0 0 2px var(--text-3, var(--text-2)); }
+
+.scam-photo { display: block; width: 100%; padding: 0; }
+.scam-photo-frame { position: relative; display: block; overflow: hidden; border-radius: 12px; line-height: 0; aspect-ratio: 5 / 3; }
+/* Layers: drawn forecourt, the car picture standing on it, then the watermark on top. */
+.scam-photo-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scam-photo-car { position: absolute; left: 13%; bottom: 5.4%; width: 74%; height: auto; }
+.scam-photo[aria-pressed="true"], .scam-photo[data-result] { background: transparent; }
+.scam-photo[aria-pressed="true"] .scam-photo-frame { box-shadow: 0 0 0 4px var(--accent-tint); }
+
+.scam-price-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; }
+.scam-price { padding: 2px 10px; margin-left: -10px; font-size: 30px; font-weight: 800; letter-spacing: -.8px; line-height: 1.2; }
+.scam-compare {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px;
+  background: var(--surface-alt); border: 1.5px dashed var(--bad-fg); color: var(--text); font-size: 15px; font-weight: 800;
+}
+.scam-compare[hidden] { display: none; }
+.scam .scam-ad-title { margin: 2px 0 10px; font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -.2px; }
+.scam-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 10px; }
+.scam-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px 8px 11px; border-radius: 999px;
+  background: var(--surface-alt); font-size: 16px; font-weight: 700;
+}
+.scam-chip .scam-ic, .scam-when .scam-ic { color: var(--text-2); }
+.scam-when { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--text-2); font-size: 15px; font-weight: 700; }
+
+.scam-sub-h { margin: 18px 0 8px !important; font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3, var(--text-2)); }
+.scam-seller { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); }
+.scam-seller[aria-pressed="true"], .scam-seller[data-result] { border-color: transparent; }
+.scam-avatar { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--surface-alt); color: var(--text-3, var(--text-2)); border: 2px dashed var(--border); }
+.scam-avatar svg { width: 26px; height: 26px; }
+.scam-seller-t { display: flex; flex-direction: column; min-width: 0; }
+.scam-seller-t strong { font-size: 17px; font-weight: 800; }
+.scam-seller-t span { color: var(--text-2); font-size: 15px; line-height: 1.4; }
+
+.scam-desc { display: grid; gap: 8px; }
+.scam-line { display: block; width: 100%; padding: 11px 14px; background: var(--surface-alt); font-size: 16px; line-height: 1.45; }
+
+/* Revealed explanations */
+.scam-note {
+  margin: 10px 0 6px; padding: 12px 14px; border-radius: 14px; border-left: 4px solid var(--bad-fg);
+  background: var(--bad-bg); font-size: 16px; line-height: 1.45;
+  animation: scam-in .4s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 70ms);
+}
+.scam-desc .scam-note { margin: 2px 0 6px; }
+.scam-note-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 4px !important; color: var(--bad-fg); font-size: 15px; font-weight: 800; }
+.scam-note-fine { background: var(--surface-alt); border-left-color: var(--text-3, var(--text-2)); }
+.scam-note-fine .scam-note-h { color: var(--text-2); }
+.scam-st { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 7px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+.scam-st .scam-ic { width: 14px; height: 14px; stroke-width: 3; }
+.scam-st-caught { background: var(--accent); color: var(--on-accent); }
+.scam-st-missed { background: var(--bad-fg); color: var(--surface); }
+@keyframes scam-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Panel: sticky tally while playing, results after */
+.scam-panel { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; }
+.scam[data-state="reveal"] .scam-panel { position: static; }
+.scam-play {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 8px 8px 18px; border-radius: 999px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, .55);
+}
+.scam-play[hidden], .scam-result[hidden] { display: none; }
+.scam-count { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.scam-count-t { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.scam-count-t b { font-weight: 800; font-size: 18px; }
+.scam-pips { display: flex; align-items: center; gap: 5px; }
+.scam-pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text-3, var(--text-2)); transition: background-color .15s, border-color .15s, transform .2s cubic-bezier(.3, 1.8, .5, 1); }
+.scam-pips i.on { background: var(--accent); border-color: var(--accent-ink); transform: scale(1.15); }
+.scam-pips em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--text-2); }
+
+.scam-btn {
+  -webkit-appearance: none; appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 10px 22px; border: 0; border-radius: 999px;
+  font: inherit; font-weight: 800; font-size: 16px; line-height: 1.25; letter-spacing: -.2px; text-align: center;
+  text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: background-color .15s ease, transform .1s ease;
+}
+.scam-btn:active { transform: scale(.97); }
+.scam-btn-primary { background: var(--accent); color: var(--on-accent); }
+.scam-btn-primary:hover { background: var(--accent-pressed, var(--accent)); }
+.scam-btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+.scam-btn-ghost:hover { background: var(--surface-alt); }
+.scam-done { min-height: 48px; padding: 10px 22px; flex: none; }
+
+.scam-result {
+  display: grid; gap: 14px; padding: 18px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl, 20px);
+}
+.scam .scam-result-h { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.2px; }
+.scam-sum { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.scam-sum-b {
+  -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 46px; padding: 6px 12px 6px 8px; border: 0; border-radius: 12px; background: var(--surface-alt);
+  color: var(--text); font: inherit; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer;
+}
+@media (hover: hover) { .scam-sum-b:hover { background: var(--border); } }
+.scam-sum-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.scam-sum-ic .scam-ic { width: 16px; height: 16px; stroke-width: 3; }
+.scam-sum-ic.is-caught { background: var(--accent); color: var(--on-accent); }
+.scam-sum-ic.is-missed { background: var(--bad-bg); color: var(--bad-fg); box-shadow: inset 0 0 0 2px var(--bad-fg); }
+.scam-sum-n { min-width: 0; }
+.scam-sum-s { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--text-2); white-space: nowrap; }
+.scam-fine-line { color: var(--text-2); font-size: 15px; }
+.scam-fine-line[hidden] { display: none; }
+.scam-lesson {
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 16px;
+  background: var(--text); color: var(--bg); font-size: 17px; font-weight: 700; line-height: 1.4;
+  transform: rotate(-.6deg);
+}
+.scam-lesson .scam-ic { width: 26px; height: 26px; margin-top: 1px; }
+.scam-lesson strong { font-weight: 800; }
+.scam-cta { width: 100%; }
+.scam-cta .scam-ic { width: 20px; height: 20px; }
+.scam-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scam-row .scam-btn { padding: 10px 12px; }
+.scam-status { min-height: 1.4em; color: var(--text-2); font-size: 15px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+
+/* Wide screens: advert left, buddy and tally right */
+@media (min-width: 900px) {
+  .scam-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+    grid-template-areas: "ad head" "ad panel";
+    grid-template-rows: auto 1fr;
+    column-gap: 56px; row-gap: 24px; align-items: start;
+  }
+  .scam-head { grid-area: head; padding-top: 8px; }
+  .scam-ad-col { grid-area: ad; }
+  .scam-panel { grid-area: panel; top: 24px; bottom: auto; }
+  .scam-buddy { --vb-size: 124px; }
+  .scam-bubble { font-size: 17px; }
+  .scam-ad { padding: 14px 20px 22px; }
+  .scam-play { flex-direction: column; align-items: stretch; gap: 14px; padding: 18px; border-radius: var(--radius-xl, 20px); box-shadow: none; }
+  .scam-count { flex-direction: row; align-items: center; justify-content: space-between; }
+  .scam-pips i { width: 14px; height: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scam *, .scam *::before, .scam *::after { animation: none !important; transition: none !important; }
+}
+
+/* Score highlight + screen-reader-only text */
+.scam-score {
+  white-space: nowrap; color: var(--accent-ink);
+  background: linear-gradient(transparent 60%, var(--mark, transparent) 60%, var(--mark, transparent) 92%, transparent 92%);
+}
+.scam-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (min-width: 900px) and (min-height: 820px) {
+  .scam[data-state="reveal"] .scam-panel { position: sticky; }
+}
