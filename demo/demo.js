@@ -31,7 +31,7 @@
   const CARS = {
     golf: {
       name: '2018 VW Golf', spec: '1.5 TSI Match', price: 4200, miles: 52000, plate: 'AB18 GLF', slug: '48213',
-      img: 'golf-white', w: 610, h: 300, hello: 'Ooh, a cheap Golf.',
+      img: 'golf-2018-white', w: 820, h: 291, hello: 'Ooh, a cheap Golf.',
       level: 'bad', verdict: 'Walk away.', face: 'wide',
       line: 'This is how deposit scams look. Never pay to ‘hold’ a car you haven’t seen.',
       bar: { min: 3000, max: 13500, bands: [['similar', 10500, 12500, 'Similar cars, about £11,500']] },
@@ -45,7 +45,7 @@
     },
     juke: {
       name: '2015 Nissan Juke', spec: '1.6 Tekna', price: 2500, miles: 74000, plate: 'AB15 JKE', slug: '52740',
-      img: 'juke-red', w: 482, h: 300, hello: 'A Juke, okay.',
+      img: 'juke-2015-red', w: 754, h: 294, hello: 'A Juke, okay.',
       level: 'warn', verdict: 'Only if you know what you’re buying.', face: 'squint',
       line: 'Not a scam, but it’s been written off. Ask why it’s not in the advert. If you still want it: offer £2,150, get it inspected.',
       bar: { min: 1800, max: 5200, bands: [['cat', 2500, 3000, 'Cat S cars'], ['similar', 3900, 4700, 'Clean cars, about £4,300']] },
@@ -58,9 +58,9 @@
       offer: [['Offer', 2150], ['Before you pay', 'Get it inspected']],
       tip: 'Use the write-off as your reason for the lower price.',
     },
-    picanto: {
-      name: '2016 Kia Picanto', spec: '2', price: 3995, miles: 58400, plate: 'AB16 CDE', slug: '61905',
-      img: 'picanto-white', w: 517, h: 300, hello: 'A Picanto, sensible.',
+    viva: {
+      name: '2016 Vauxhall Viva', spec: 'SE', price: 3995, miles: 58400, plate: 'AB16 CDE', slug: '61905',
+      img: 'viva-2016-white', w: 746, h: 300, hello: 'A Viva, sensible.',
       level: 'ok', verdict: 'Worth viewing.', face: 'happy', later: 'side',
       line: 'Good one. Ask the seller to show the recall was done.',
       bar: { min: 3000, max: 5000, bands: [['similar', 3700, 4500, 'Similar cars, valued about £4,124']] },

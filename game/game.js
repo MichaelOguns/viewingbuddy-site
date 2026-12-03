@@ -77,12 +77,11 @@
         '<path d="M0 14 L200 34 L400 14" fill="none" stroke="#4A5562" stroke-width="1.5"/>' + flags +
         '<rect y="152" width="400" height="88" fill="#A3AAB2"/>' +
         '<path d="M0 232 H400" stroke="#C3C8CD" stroke-width="3" stroke-dasharray="26 18"/>' +
-        // ground shadow under the car (stock photo, three-quarter view: car spans x 52-348;
-        // front tyre touches about (158, 226), rear tyre about (323, 213), so the shadow tilts)
-        '<ellipse cx="236" cy="221" rx="150" ry="11" transform="rotate(-4.5 236 221)" fill="#000" opacity=".22"/>' +
-        '<ellipse cx="158" cy="226" rx="26" ry="4.5" fill="#000" opacity=".35"/><ellipse cx="323" cy="213" rx="22" ry="4" fill="#000" opacity=".35"/>' +
+        // ground shadow under the car (car spans x 52-348, wheels touch y ~226)
+        '<ellipse cx="200" cy="225" rx="150" ry="9" fill="#000" opacity=".22"/>' +
+        '<ellipse cx="106" cy="226" rx="30" ry="4.5" fill="#000" opacity=".35"/><ellipse cx="297" cy="226" rx="30" ry="4.5" fill="#000" opacity=".35"/>' +
       '</svg>' +
-      '<img class="scam-photo-car" src="img/cars/fiesta-red.webp" width="710" height="300" alt="" decoding="async" loading="lazy">' +
+      '<img class="scam-photo-car" src="img/cars/fiesta-2017-red.webp" width="761" height="292" alt="" decoding="async" loading="lazy">' +
       svg +
         '<g transform="rotate(-18 200 130)" fill="#FFFFFF" fill-opacity=".55" stroke="#0A0D12" stroke-opacity=".12" stroke-width=".8" font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle" letter-spacing="2">' + wm + '</g>' +
         '<rect x="344" y="210" width="44" height="22" rx="11" fill="#0A0D12" fill-opacity=".6"/>' +

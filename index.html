@@ -227,7 +227,7 @@
   @keyframes vb-flash { 0%, 70%, 100% { opacity: 0; } 73% { opacity: .7; } }
   /* link: a URL that types itself */
   .s-link .url { width: 88%; display: flex; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--text-2); white-space: nowrap; overflow: hidden; }
-  .s-link .url span { display: inline-block; clip-path: inset(0 100% 0 0); animation: vb-type 3.2s steps(19) infinite; }
+  .s-link .url span { display: inline-block; clip-path: inset(0 100% 0 0); animation: vb-type 3.2s steps(16) infinite; }
   .s-link .url::after { content: ""; margin-left: -1px; width: 2px; height: 14px; background: var(--accent-ink); flex: none; animation: vb-caret .8s steps(1) infinite; }
   @keyframes vb-type { 0% { clip-path: inset(0 100% 0 0); } 55%, 100% { clip-path: inset(0 0 0 0); } }
   @keyframes vb-caret { 50% { opacity: 0; } }
@@ -453,7 +453,7 @@
         <p>Of the advert, from any site or app.</p>
       </li>
       <li class="way">
-        <div class="scene s-link" aria-hidden="true"><div class="url"><span>…/item/2016-picanto</span></div></div>
+        <div class="scene s-link" aria-hidden="true"><div class="url"><span>…/item/2016-viva</span></div></div>
         <h3>A link</h3>
         <p>Paste it in and it reads the advert.</p>
       </li>
