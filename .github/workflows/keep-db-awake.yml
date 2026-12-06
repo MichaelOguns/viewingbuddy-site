@@ -1,0 +1,36 @@
+# Keeps the waitlist database awake. Supabase's free plan pauses a project after about a
+# week with no activity, and while it's paused every waitlist sign-up fails.
+# Once a day this makes one small public read (the same public key the site already uses,
+# taken from index.html). If the database doesn't answer, the run fails and GitHub emails
+# the repo owner, so a pause gets noticed.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: index.html
+          sparse-checkout-cone-mode: false
+      - name: Read from the database
+        run: |
+          URL=$(grep -o "SUPABASE_URL = '[^']*'" index.html | head -1 | sed "s/.*= '//;s/'//")
+          KEY=$(grep -o "SUPABASE_ANON_KEY = '[^']*'" index.html | head -1 | sed "s/.*= '//;s/'//")
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$URL/rest/v1/listings?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::The database did not answer. It may be paused: restore it in the Supabase dashboard."
+          exit 1
