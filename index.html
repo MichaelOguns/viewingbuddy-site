@@ -700,6 +700,41 @@
   </div>
 </footer>
 
+<script>
+// B videos ("Would Buddy buy it?") link here with ?v=b01 to ?v=b09. Those visitors get
+// a hero that continues the video: Buddy's question as the headline, one line on what
+// Buddy checks, and the waitlist form straight under it. Everyone else sees the page
+// unchanged. Runs before the voice script, and drops data-buddy from the two swapped
+// lines so ?voice=buddy and #plain leave them alone.
+(function () {
+  'use strict';
+  var v = null;
+  try { v = new URLSearchParams(location.search).get('v'); } catch (e) {}
+  if (!/^b0\d$/.test(String(v).toLowerCase())) return;
+
+  var copy = document.querySelector('.hero-copy');
+  var h1 = copy.querySelector('h1');
+  var lead = copy.querySelector('.lead');
+  var soon = copy.querySelector('.soon');
+  var join = document.getElementById('join');
+  var card = join.querySelector('.form-card');
+
+  h1.innerHTML = 'Would Buddy buy <span class="hl">your next car?</span>';
+  lead.innerHTML = '<strong>Buddy checks the price against similar cars, the MOT history and what the seller says</strong>, then walks you through the viewing.';
+  h1.removeAttribute('data-buddy');
+  lead.removeAttribute('data-buddy');
+
+  // The form moves up and takes the #join anchor with it, so the "join the waitlist"
+  // links in the demo and the game still land on it. The hero buttons only pointed
+  // at the form and the demo below, so they go.
+  copy.querySelector('.cta-row').hidden = true;
+  lead.parentNode.insertBefore(soon, lead.nextSibling);
+  soon.parentNode.insertBefore(card, soon.nextSibling);
+  join.removeAttribute('id');
+  join.hidden = true;
+  card.id = 'join';
+})();
+</script>
 <script src="buddy.js"></script>
 <script src="demo/demo.js" defer></script>
 <script src="game/game.js" defer></script>
@@ -752,9 +787,9 @@
   'use strict';
 
   // Public by design: the project URL and the anon key, the same ones the mobile app
-  // ships. Row Level Security lets this key INSERT a waitlist row and nothing else
-  // (migrations 0038_waitlist.sql, 0039_waitlist_roles.sql). Never put the
-  // service-role key here.
+  // ships. Row Level Security lets this key INSERT a waitlist or landing_visits row
+  // and nothing else (migrations 0038_waitlist.sql, 0039_waitlist_roles.sql,
+  // 0041_landing_visits.sql). Never put the service-role key here.
   var SUPABASE_URL = 'https://bjwcxwglxvlrguhdzyhx.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqd2N4d2dseHZscmd1aGR6eWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1NTk3NjAsImV4cCI6MjA5NjEzNTc2MH0.xj6bbQhIm2rMjOyzNN17poC7SnM7J_d65pQDrdXCg7I';
   var ATTR_KEY = 'vb_first_touch_v1';
@@ -1019,6 +1054,23 @@
       });
     });
   }
+
+  // ── Visit count ──────────────────────────────────────────────────────────────
+  // One anonymous row per page load (0041_landing_visits.sql): the ?v= and ?s= codes
+  // from THIS link, cleaned as above, and the path without query or hash. No IP, user
+  // agent, cookie or storage. Skipped under Do Not Track. Last in the script and
+  // never awaited, with every failure swallowed, so it can't hold up or break the form.
+  var PATH_RE = /^\/[A-Za-z0-9._~!$&'()*+,;=:@%\/-]{0,199}$/;
+  try {
+    if (navigator.doNotTrack !== '1') {
+      var here = readCurrentTouch();
+      insert('landing_visits', {
+        v: here.video_code,
+        s: here.platform,
+        path: PATH_RE.test(location.pathname) ? location.pathname : null
+      }).catch(function () {});
+    }
+  } catch (e) { /* no fetch, or it threw: the visit just isn't counted */ }
 })();
 </script>
 </body>
